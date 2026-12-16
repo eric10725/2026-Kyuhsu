@@ -151,7 +151,7 @@
         const SYNC_ID = "kyushu_2026_default"; 
         // ==========================================
 
-        const { useState, useEffect, useMemo } = React;
+        const { useState, useEffect, useMemo, useRef } = React;
 
         const Icon = ({ name, className = "", size = 24 }) => (
             <span 
@@ -280,6 +280,20 @@
             const [taxFreeQR, setTaxFreeQR] = useState("");
             const [showScanner, setShowScanner] = useState(false);
             const [libLoaded, setLibLoaded] = useState(false);
+            // 控制從「行程」分頁跳轉到「必買」分頁的目標分類名稱
+            const [targetShopCat, setTargetShopCat] = useState(null);
+            useEffect(() => {
+                if (activeTab === 'shopping' && targetShopCat) {
+                    const timer = setTimeout(() => {
+                        const el = document.getElementById(`shop-cat-${targetShopCat}`);
+                        if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                        setTargetShopCat(null); // 捲動完成後清除目標，避免下次切換分頁重複觸發
+                    }, 150);
+                    return () => clearTimeout(timer);
+                }
+            }, [activeTab, targetShopCat]);
 
             // 💡 強化：自動檢查插件是否就緒
             useEffect(() => {
@@ -882,9 +896,16 @@
             };
 
             const updateShopping = (id, key, val) => {
+                const prevItem = shoppingState[id] || { purchased: false, rating: 0 };
+                const nextItem = {
+                    ...prevItem,
+                    [key]: val,
+                    // 💡 只要給予 1 顆星以上的評分，就自動標記為「已購入」
+                    ...(key === 'rating' && val > 0 ? { purchased: true } : {})
+                };
                 const nextState = {
                     ...shoppingState,
-                    [id]: { ...(shoppingState[id] || { purchased: false, rating: 0 }), [key]: val }
+                    [id]: nextItem
                 };
                 setShoppingState(nextState);
                 saveData(checkedItems, nextState);
@@ -961,18 +982,20 @@
                     { type: 'utensils', time: "中餐", title: "鰻魚四代目菊川", desc: "🤤 鰻魚三吃飯盒、整尾一本鰻魚飯盒...\n⚠️ 離開麵包超人前先預定(google map有連結)", mapQuery: "うなぎ四代目菊川 中洲春吉店" },
                     { type: 'bed', time: "住宿", title: "春吉の家", desc: "🐤 可外帶回住宿處吃中餐、瓜睡午覺", mapQuery: "春吉の家 Haruyoshi House", mapCode: "13 289 667*45" },
                     { type: 'shopping-bag', time: "下午~晚上", title: "博多車站", desc: "🚶‍♂️ 約20min\n🤤 買爆...", mapQuery: "博多駅", mapCode: "13 320 352*11" }, 
+                    { type: 'shopping-cart', time: "必買清單", title: "博多車站 阪急百貨B1", desc: "🛒 點選icon查看必買清單", jumpToShop: "博多車站 阪急百貨B1" },
                     { type: 'shopping-bag', time: "下午~晚上", title: "Dacomecca", desc: "🤤 推薦: 炭烤香腸堡、明太子法棍、開心果生乳包(現場限定)...\n🛒 買隔天早餐(線上預訂)\n🕧 07~19(預定自取11'~18)", mapQuery: "Dacomecca" },
                     { type: 'utensils', time: "晚餐", title: "燒肉中心 博多 HARAMITASU", desc: "🤤 AI推薦: 招牌橫膈膜2~3份、特選黑毛和牛及嚴選牛7種拼盤1份、笑福牛舌、黑毛和牛壽喜燒莎朗、沖繩阿古豬香腸\n🐤 蛋花湯、鹽味雞腿肉、冷麵" },
-                    { type: 'shopping-bag', time: "下午~晚上", title: "Bon Repas Timbre", desc: "🤤 類似LOPIA，有九州在地美食、熟食、麵包、水果...\n🛒 買1天份晚餐/隔天早餐/中餐(海之中道)、飲料/消夜/點心/酒...", mapQuery: "ボンラパス タンブル" },
+                    { type: 'shopping-bag', time: "下午~晚上", title: "Bon Repas Timbre", desc: "🤤 類似LOPIA，有九州在地美食、熟食、麵包、水果...\n🛒 買隔天早餐/中餐(海之中道)、飲料/消夜/點心/酒...", mapQuery: "ボンラパス タンブル" },
+                    { type: 'shopping-cart', time: "必買清單", title: "Bon Repas Timbre", desc: "🛒 點選icon查看必買清單", jumpToShop: "Bon Repas Timbre" },
                     { type: 'bed', time: "住宿", title: "春吉の家", desc: "🔥 冰箱、微波爐、電磁爐、烤箱、電鍋\n🤤 走路5分鐘有超市(~17)/便利商店", mapQuery: "春吉の家 Haruyoshi House", mapCode: "13 289 667*45" }
                 ]},
                 6: { date: "12/31 (四)", title: "看海豚吹海風，佛系倒數🐬", items: [
                     { type: 'utensils', time: "07:30", title: "早餐自理", desc: "" },
                     { type: 'camera', time: "09:00", title: "海洋世界海之中道", desc: "🚗 約1h(盡量開門就到)", mapQuery: "マリンワールド海の中道", mapCode: "135 538 36*62" },
-                    { type: 'ticket-check', time: "門票", title: "海洋世界海之中道門票", desc: "🎟️ 點選icon查看門票", externalUrl: "https://drive.google.com/drive/folders/1swUcludnk4pnIKrH70kxABsrzDnRS3lc?usp=sharing" },
+                    { type: 'ticket-check', time: "門票", title: "海洋世界海之中道門票", desc: "🎟️ 點選icon查看門票", externalUrl: "https://drive.google.com/file/d/12XUh3UqMbxexu_xTJcW0-sgGtWZP3E4D/view?usp=sharing" },
                     { type: 'route', time: "早上~中午", title: "遊玩路線", desc: "1050 1F海獸島舞台 海豹表演(約10min)\n1130 2F 海豚/海獅表演(約30min，第5牌後才不會濕)\n1245 1F海獸島舞台 企鵝表演(約10min)\n1300 1-2F大型水族箱 餵食秀" },
                     { type: 'utensils', time: "午餐", title: "restaurant Reilly", desc: "⚠️ 1030開門，看狀況抽號碼牌\n🐬 看能不能找海豚池第一排座位\n🤤 推薦: 炸鯖魚排咖哩飯、牛肉丼、造型牛肉漢堡、烏龍麵", mapQuery: "マリンワールドレストラン レストラン・レイリー restaurant Reilly" },
-                    { type: 'shopping-bag', time: "下午", title: "LALA PORT福岡", desc: "🚗 約1h、🅿️ 免費\n1F 久世福商店、明月堂、Reganet超市、Market351(熟食多)\n🛒 買1天份晚餐/隔天早餐，飲料/消夜/點心/酒可多買1天份\n🕧 11~18(年末提早關門)", mapQuery: "ららぽーと福岡", mapCode: "13 233 420*76" },
+                    { type: 'shopping-bag', time: "下午", title: "LALA PORT福岡", desc: "🚗 約1h、🅿️ 免費\n1F 久世福商店、明月堂、Reganet超市、Market351(熟食多)\n🛒 買當天晚餐/隔天早餐，飲料/消夜/點心/酒可多買1天份\n🕧 11~18(年末提早關門)", mapQuery: "ららぽーと福岡", mapCode: "13 233 420*76" },
                     { type: 'bed', time: "住宿", title: "春吉の家", desc: "🔥 冰箱、微波爐、電磁爐、烤箱、電鍋\n🤤 走路5分鐘有超市(~17)/便利商店", mapQuery: "春吉の家 Haruyoshi House", mapCode: "13 289 667*45" }
                 ]},
                 7: { date: "1/1 (五)", title: "元旦逛名城，躲阿蘇泡湯♨️", items: [
@@ -980,9 +1003,11 @@
                     { type: 'camera', time: "08:00", title: "熊本城", desc: "🚗 約2h(盡量0800~0830出門)\n⚠️ 1/1有迎春活動，容易塞車", mapQuery: "熊本城二の丸駐車場", mapCode: "29 489 254*68" },
                     { type: 'circle-letter-p', time: "停車場", title: "熊本城停車場狀況", desc: "⚠️ 熊本城1/1免費入園，有迎春活動，限定只能從北口入園/南口離開", externalUrl: "https://www.daiwalease.co.jp/parking/kumamotojyo.html" },
                     { type: 'utensils', time: "點心", title: "櫻之馬場城彩苑", desc: "🤤 推薦: 天草海食(海膽可樂餅)、高田蒲鉾(傳統魚漿炸物)、菅乃屋(炸馬肉餅)、...", mapQuery: "桜の馬場 城彩苑" },
+                    { type: 'shopping-cart', time: "必買清單", title: "櫻之馬場城彩苑", desc: "🛒 點選icon查看必買清單", jumpToShop: "櫻之馬場城彩苑" },
                     { type: 'bed', time: "住宿", title: "蘇山鄉", desc: "🚗 約1h30m、🅿️ 免費\n🔥 冰箱\n💳 玉山Pi卡(0902)", mapQuery: "阿蘇内牧温泉 蘇山郷", mapCode: "256 785 400*70" },
                     { type: 'scroll-text', time: "訂單", title: "住宿訂單", desc: "🧾 點選icon查看住宿訂單", externalUrl: "https://drive.google.com/file/d/1ffbHxAMrZ0X1BBVgofbiIh6k4FmJB6V5/view?usp=sharing" },
                     { type: 'shopping-bag', time: "下午", title: "道の駅 阿蘇", desc: "🚗 約8min、🅿️ 免費\n🤤 阿蘇各大牧場鮮奶、布丁、奶凍捲、當地產新鮮草莓、手工便當、熊本特色高菜飯...\n🐤 晚餐不含兒童餐，看有這裡沒有適合的", mapQuery: "道の駅 阿蘇", mapCode: "256 669 059*75" },
+                    { type: 'shopping-cart', time: "必買清單", title: "道の駅 阿蘇", desc: "🛒 點選icon查看必買清單", jumpToShop: "阿蘇" },
                     { type: 'utensils', time: "晚餐", title: "房間內", desc: "🤤 阿蘇當地特色食材會席料理" }
                 ]},
                 8: { date: "1/2 (六)", title: "火山大景，必配阿蘇牛乳🌋", items: [
@@ -991,7 +1016,7 @@
                     { type: 'camera', time: "10:00", title: "米塚", desc: "🚗 約30min(盡量0915~0930出門)\n📷 路邊的小火山，路過拍照即可", mapQuery: "Komezuka", mapCode: "256 545 228*43" },
                     { type: 'camera', time: "10:30", title: "草千里(草千里之濱)", desc: "🚗 約10min\n📷 冬季整片銀白+後面冒煙的火山\n🤤 後面博物館有伴手禮、阿蘇牛奶", mapQuery: "草千里ヶ浜", mapCode: "256 456 380*00" },
                     { type: 'camera', time: "11:30", title: "阿蘇中岳火山口", desc: "🚗 約10min\n⚠️ 通行費¥1,000現金", mapQuery: "阿蘇中岳 第1火口", mapCode: "256 460 704*84" },
-                    { type: 'utensils', time: "預定中餐", title: "阿蘇在地預定餐點網站", desc: "🤤 想吃牛丼\n⚠️ 如因連假無法預定可直接前往點外帶，約13:00取餐", externalUrl: "https://catchmeal.jp/map/" },
+                    { type: 'utensils', time: "預定中餐", title: "阿蘇在地預定餐點網站", desc: "🤤 想吃牛丼\n🔗 點選icon查看預定網站\n⚠️ 如因連假無法預定可直接前往點外帶，約13:00取餐", externalUrl: "https://catchmeal.jp/map/" },
                     { type: 'utensils', time: "中餐", title: "餐廳聚集區", desc: "⚠️ 實際依據預定的餐廳而定", mapQuery: "めしのやまいち", mapCode: "256 785 540*70" },
                     { type: 'utensils', time: "下午茶", title: "ASO MILK FACTORY", desc: "🚗 約5min、🅿️ 免費\n🤤 濃郁牛奶霜淇淋、熱鮮奶、甜點、餅乾、觀光草莓園...", mapQuery: "ASO MILK FACTORY", mapCode: "256 786 642*30" },
                     { type: 'bed', time: "住宿", title: "蘇山鄉", desc: "🔥 冰箱", mapQuery: "阿蘇内牧温泉 蘇山郷", mapCode: "256 785 400*70" },
@@ -1015,7 +1040,6 @@
             // 將草稿載入 State
             const [itinerary, setItinerary] = useState(localItineraryData);
 
-            // 20261201 進度 
             const localPackingData = [
                 { cat: "重要文件", items: ["護照", "2吋照片*2", "身分證影本", "戶口名簿", "台灣駕照+日文譯本", "eSIM"] },
                 { cat: "隨身包", items: ["手機", "錢包", "弘姝玉山無限卡/弘中信LINE卡/弘玉山PI卡", "行動電源", "雨傘", "護照包", "日幣現金"] },
@@ -1044,13 +1068,14 @@
             // 必買清單
             const localShopsData = [
                 { cat: "草莓", color: "red", items: "福岡甘王(博多あまおう)、博多甘王 最高等級禮盒、唐津小姐(いちごさん)、熊紅(ゆうべに)、熊本 阿蘇戀(恋みのり)、夢之香(ゆめのか)、黑盒菊池糖蜜(菊池こだわりいちご)、熊之紅(ひのしずく)" },
-                { cat: "LAWSON", color: "orange", items: "鴨to蔥泡麵、火腿捲奶酪、可麗露(冷凍)、Uchi Café 紅豆鮮奶油銅鑼燒、Chateraise 奶油紅豆銅鑼燒、香脆花生巧克力(香ばしピーナッツチョコ)、Luna 香草優格、Kirin 午後紅茶 冰奶茶早安款、麻糬甜甜圈(もちどー)、MACHI café 冰奶茶(現泡)" },
-                { cat: "全家", color: "yellow", items: "牛奶的束縛、雙餡奶油夾心蛋糕（ダブルクリームサンド)、奶茶冰沙、美食家的布丁、FAMICHIKI、" },
-                { cat: "7-11", color: "green", items: "奶油砂糖樹冰淇淋、生巧克力冰淇淋(たっぷり生チョコ 生チョコアイス)、炭火烤雞胗(砂肝の炭火焼)、柚子醋雞胗與洋蔥(ポン酢で食べる砂ずりと玉ねぎ)、蒙古湯麵中本 辛旨味噌拉麵杯麵、Meiji 美味牛奶紅茶" },
-                { cat: "博多車站 阪急百貨B1", color: "green", items: "島本 明太子美乃滋、LeClerc可麗露、I'm LILY開心果餅乾、TRAINDOR半熟蛋咖哩麵包、努努雞" },
-                { cat: "Bon Repas Timbre", color: "green", items: "四葉 無添加砂糖咖啡歐蕾/焙茶歐蕾/黑糖烏龍茶歐蕾、世界五大乳牛の牛乳、タカナシ 特濃牛乳" },
-                { cat: "阿蘇", color: "teal", items: "阿蘇牛乳 阿蘇山腳下的禮物(阿蘇山麓からの贈り物)" },
-                { cat: "藥妝店", color: "indigo", items: "參天清涼眼藥水 Sante FX Neo、獅王眼藥水、撒隆巴斯 痠痛貼布、小林退熱貼、MUHI無比麵包超人止癢貼片、Minon水潤保濕修護面膜、SOFINA iP毛孔極淨黑凝膠、ELIXIR膠原A醇超導抗皺精華、Attenir淨顏亮膚卸妝油、持采UV高效防曬水凝乳EX、Asahi朝日 膠原蛋白粉頂級黃金尊爵版、日清兵衛豆皮烏龍麵、安耐曬金鑽高效防曬露、資生堂 MOILIP 藥用護唇膏" }
+                { cat: "LAWSON", color: "teal", items: "鴨to蔥泡麵、火腿捲奶酪、可麗露(冷凍)、Uchi Café 紅豆鮮奶油銅鑼燒、Chateraise 奶油紅豆銅鑼燒、香脆花生巧克力(香ばしピーナッツチョコ)、Luna 香草優格、Kirin 午後紅茶 冰奶茶早安款、麻糬甜甜圈(もちどー)、MACHI café 冰奶茶(現泡)" },
+                { cat: "全家", color: "green", items: "牛奶的束縛、雙餡奶油夾心蛋糕（ダブルクリームサンド)、奶茶冰沙、美食家的布丁、FAMICHIKI" },
+                { cat: "7-11", color: "orange", items: "奶油砂糖樹冰淇淋、生巧克力冰淇淋(たっぷり生チョコ 生チョコアイス)、炭火烤雞胗(砂肝の炭火焼)、柚子醋雞胗與洋蔥(ポン酢で食べる砂ずりと玉ねぎ)、蒙古湯麵中本 辛旨味噌拉麵杯麵、Meiji 美味牛奶紅茶" },
+                { cat: "博多車站 阪急百貨B1", color: "purple", items: "島本 明太子美乃滋、LeClerc可麗露、I'm LILY開心果餅乾、TRAINDOR半熟蛋咖哩麵包、努努雞" },
+                { cat: "Bon Repas Timbre", color: "purple", items: "四葉 無添加砂糖咖啡歐蕾/焙茶歐蕾/黑糖烏龍茶歐蕾、世界五大乳牛の牛乳、タカナシ 特濃牛乳" },
+                { cat: "櫻之馬場城彩苑", color: "yellow", items: "天草海食まるけん 海產、阿蘇庭山見 茶屋、菅乃屋 馬肉料理、高田蒲鉾 魚板老店、もなりお(MONARIO) 雞蛋糕、お菓子の香梅 和菓子、麺屋山むら 拉麵、旬彩館 伴手禮" },
+                { cat: "阿蘇", color: "pink", items: "阿蘇牛乳 阿蘇山腳下的禮物(阿蘇山麓からの贈り物)" },
+                { cat: "藥妝店", color: "violet", items: "參天清涼眼藥水 Sante FX Neo、獅王眼藥水、撒隆巴斯 痠痛貼布、小林退熱貼、MUHI無比麵包超人止癢貼片、Minon水潤保濕修護面膜、SOFINA iP毛孔極淨黑凝膠、ELIXIR膠原A醇超導抗皺精華、Attenir淨顏亮膚卸妝油、持采UV高效防曬水凝乳EX、Asahi朝日 膠原蛋白粉頂級黃金尊爵版、日清兵衛豆皮烏龍麵、安耐曬金鑽高效防曬露、資生堂 MOILIP 藥用護唇膏" }
             ];
             // 將草稿載入 State
             const [shops, setShops] = useState(localShopsData);
@@ -1074,10 +1099,279 @@
                 "小林退熱貼": "粉色 0-2歲嬰兒，無薄荷醇＆無香料色素",
                 "持采UV高效防曬水凝乳EX": "價差450元，較水潤",
                 "安耐曬金鑽高效防曬露": "價差500元",
-                "資生堂 MOILIP 藥用護唇膏": "嘴唇乾裂、口角炎急救神物！"
+                "資生堂 MOILIP 藥用護唇膏": "嘴唇乾裂、口角炎急救神物！",
+                "天草海食まるけん 海產": "天草海產專賣店，城彩苑排隊人氣王。\n🤤 推薦: 海膽可麗餅(うにコロッケ)：酥脆外皮包覆濃郁海膽白醬，推薦「濃郁原味(プレミアム)」與「原味」。",
+                "阿蘇庭山見 茶屋": "主打阿蘇鄉土料理與赤牛丼的景觀餐廳，設有內用座位。\n🤤 推薦: 阿蘇赤牛丼、馬肉溶岩燒：使用阿蘇放牧赤牛，肉質軟嫩多汁，適合坐下來享用正餐。",
+                "菅乃屋 馬肉料理": "熊本馬肉料理老字號「千興農場」直營的外帶與伴手禮店。\n🤤 推薦: 馬肉可樂餅(馬肉コロッケ)、馬肉串燒：無腥味的濃郁肉香搭配馬鈴薯泥，外酥內軟。",
+                "高田蒲鉾 魚板老店": "熊本芦北百年魚板老店，主打現炸魚漿點心。\n🤤 推薦: 沙拉竹輪(サラダちくわ)、荷蘭炸魚餅：彈牙竹輪塞入滿滿馬鈴薯沙拉油炸，推薦原味與明太子口味。",
+                "もなりお(MONARIO) 雞蛋糕": "專賣熊本熊造型點心與在地鮮榨果汁的可愛小舖。\n🤤 推薦: 熊本熊人形燒(雞蛋糕)、熊本柑橘果汁：立體熊本熊外型，內餡推薦紅豆與地瓜口味，搭配不知火蜜柑汁最解膩。",
+                "お菓子の香梅 和菓子": "熊本和菓子名店，推出城彩苑等門市限定的創意冰品。\n🤤 推薦: 陣太鼓冰淇淋(陣太鼓ソフト)：將紅豆麻糬銘菓「陣太鼓」整顆混入牛奶霜淇淋，奶香濃郁且吃得到 Q 彈麻糬。",
+                "麺屋山むら 拉麵": "由資深和食主廚掌廚的熊本拉麵店，出餐快且有兒童餐。\n🤤 推薦: 熊本 BLACK 拉麵：濃郁豚骨湯頭淋上焦香黑蒜油，搭配有嚼勁的中粗直麵。",
+                "旬彩館 伴手禮": "城彩苑最大綜合伴手禮店，集結全熊本特產與聯名商品。\n🤤 推薦: 譽之陣太鼓(紅豆麻糬)、武者返(酥皮紅豆派)、芥末蓮藕片、人吉球磨燒酎(酒)：一站購足經典銘菓與熊本熊限定周邊(此分店無退稅)。"
             };
             // 將草稿載入 State
             const [shopNotes, setShopNotes] = useState(localShopNotesData);
+
+// ==========================================
+            // 🏆 九州集章與成就解鎖系統 (18 枚徽章 + 篩選 + 最新標記)
+            // ==========================================
+            const [showAchievements, setShowAchievements] = useState(false);
+            const [selectedBadge, setSelectedBadge] = useState(null);
+            const [achievementFilter, setAchievementFilter] = useState('all'); // 'all' | 'unlocked' | 'locked'
+            const [latestUnlockedId, setLatestUnlockedId] = useState(null);
+
+            const achievementsList = useMemo(() => {
+                // 輔助函式：檢查某天是否已完成特定標題關鍵字的打卡
+                const isDayTitleDone = (dayNum, keyword) => {
+                    const items = itinerary[dayNum]?.items || [];
+                    return items.some((it, idx) => it.title.includes(keyword) && doneItinerary[`${dayNum}-${idx}`]);
+                };
+
+                // 輔助函式：計算某天已完成幾項打卡
+                const countDayDone = (dayNum) => {
+                    const items = itinerary[dayNum]?.items || [];
+                    return items.filter((_, idx) => doneItinerary[`${dayNum}-${idx}`]).length;
+                };
+
+                // 輔助函式：檢查特定商店分類或品項是否已購入（或已給評分）
+                const isShopItemDone = (itemName) => {
+                    const st = shoppingState[itemName];
+                    return Boolean(st?.purchased || (st?.rating || 0) > 0);
+                };
+
+                const countShopDoneByKeywords = (catKeywords) => {
+                    let count = 0;
+                    shops.forEach(s => {
+                        if (catKeywords.some(k => s.cat.includes(k))) {
+                            s.items.split('、').forEach(rawItem => {
+                                const item = rawItem.trim();
+                                if (item && isShopItemDone(item)) count++;
+                            });
+                        }
+                    });
+                    return count;
+                };
+
+                const countTotalRatedItems = () => {
+                    return Object.values(shoppingState).filter(st => (st?.rating || 0) > 0).length;
+                };
+
+                const htbCount = countDayDone(2) + countDayDone(3);
+                const strawberryCount = countShopDoneByKeywords(["草莓"]);
+                const konbiniCount = countShopDoneByKeywords(["LAWSON", "全家", "7-11"]);
+                const dorayakiBothDone = isShopItemDone("Uchi Café 紅豆鮮奶油銅鑼燒") && isShopItemDone("Chateraise 奶油紅豆銅鑼燒");
+                const dorayakiCount = (isShopItemDone("Uchi Café 紅豆鮮奶油銅鑼燒") ? 1 : 0) + (isShopItemDone("Chateraise 奶油紅豆銅鑼燒") ? 1 : 0);
+                const snackFriedDone = isShopItemDone("努努雞") || isShopItemDone("炭火烤雞胗(砂肝の炭火焼)") || isShopItemDone("柚子醋雞胗與洋蔥(ポン酢で食べる砂ずりと玉ねぎ)");
+                const shipDone = isDayTitleDone(2, "遊船") || isDayTitleDone(3, "遊船") || isDayTitleDone(4, "遊船");
+                const laundryDone = isDayTitleDone(4, "洗衣");
+                const marketDone = isDayTitleDone(4, "MaxValue超市") || isDayTitleDone(5, "Bon Repas Timbre");
+                const day6Count = countDayDone(6);
+                const ratedCount = countTotalRatedItems();
+
+                // 先計算前 17 枚徽章，再計算第 18 枚「九州傳說制霸王」（達 12 枚以上）
+                const baseBadges = [
+                    {
+                        id: "landing",
+                        icon: "✈️",
+                        title: "九州登陸者",
+                        condition: "完成 Day 1「福岡機場」或「計程車」打卡",
+                        progress: (isDayTitleDone(1, "福岡機場") || isDayTitleDone(1, "計程車")) ? "1/1" : "0/1",
+                        unlocked: isDayTitleDone(1, "福岡機場") || isDayTitleDone(1, "計程車"),
+                        quote: "順利抵達博多，九天八夜九州制霸正式啟動！"
+                    },
+                    {
+                        id: "htb",
+                        icon: "🎆",
+                        title: "荷蘭貴族玩家",
+                        condition: "完成 Day 2～3 豪斯登堡任 3 項打卡",
+                        progress: `${Math.min(htbCount, 3)}/3`,
+                        unlocked: htbCount >= 3,
+                        quote: "連住兩晚歐洲大飯店，把跨年煙火與光之王國收進眼底！"
+                    },
+                    {
+                        id: "ship_captain",
+                        icon: "⛴️",
+                        title: "運河與海灣船長",
+                        condition: "完成 Day 2～4 任一「遊船」打卡",
+                        progress: shipDone ? "1/1" : "0/1",
+                        unlocked: shipDone,
+                        quote: "從豪斯登堡運河到海灣航線，吹著海風享受慢步調！"
+                    },
+                    {
+                        id: "laundry_boss",
+                        icon: "🧺",
+                        title: "洗衣與補給大管家",
+                        condition: "完成 Day 4「洗衣」與任一超市打卡",
+                        progress: `${(laundryDone ? 1 : 0) + (marketDone ? 1 : 0)}/2`,
+                        unlocked: laundryDone && marketDone,
+                        quote: "衣服洗好、冰箱補滿，旅途中的生活秩序穩穩拿捏！"
+                    },
+                    {
+                        id: "dacomecca_hunter",
+                        icon: "🥐",
+                        title: "博多麵包獵人",
+                        condition: "完成 Day 3 或 Day 5「Dacomecca」打卡",
+                        progress: (isDayTitleDone(3, "Dacomecca") || isDayTitleDone(5, "Dacomecca")) ? "1/1" : "0/1",
+                        unlocked: isDayTitleDone(3, "Dacomecca") || isDayTitleDone(5, "Dacomecca"),
+                        quote: "連假也要搶到明太子法棍與炭烤香腸堡，碳水快樂無價！"
+                    },
+                    {
+                        id: "anpanman",
+                        icon: "🍞",
+                        title: "麵包超人放電王",
+                        condition: "完成 Day 5「麵包超人博物館」打卡",
+                        progress: isDayTitleDone(5, "麵包超人博物館") ? "1/1" : "0/1",
+                        unlocked: isDayTitleDone(5, "麵包超人博物館"),
+                        quote: "瓜成功放電完畢，爸爸媽媽獲得午睡與逛街自由時間！"
+                    },
+                    {
+                        id: "meat_warrior",
+                        icon: "🐮",
+                        title: "肉食系戰神",
+                        condition: "完成 Day 5「HARAMITASU」或 Day 9「出境後3F商店街」打卡",
+                        progress: (isDayTitleDone(5, "HARAMITASU") || isDayTitleDone(9, "出境後3F商店街")) ? "1/1" : "0/1",
+                        unlocked: isDayTitleDone(5, "HARAMITASU") || isDayTitleDone(9, "出境後3F商店街"),
+                        quote: "橫膈膜、黑毛和牛與赤牛丼通通上桌，蛋白質攝取直接拉滿！"
+                    },
+                    {
+                        id: "marine_gundam",
+                        icon: "🐬",
+                        title: "海洋與鋼彈見證人",
+                        condition: "完成 Day 6「海洋世界」與「LALA PORT」打卡",
+                        progress: `${(isDayTitleDone(6, "海洋世界") ? 1 : 0) + (isDayTitleDone(6, "LALA PORT") ? 1 : 0)}/2`,
+                        unlocked: isDayTitleDone(6, "海洋世界") && isDayTitleDone(6, "LALA PORT"),
+                        quote: "看完海豚秀再看實體鋼彈，海陸空一次滿足！"
+                    },
+                    {
+                        id: "nye_countdown",
+                        icon: "🎊",
+                        title: "跨年倒數旅人",
+                        condition: "完成 Day 6（12/31）任 2 項打卡",
+                        progress: `${Math.min(day6Count, 2)}/2`,
+                        unlocked: day6Count >= 2,
+                        quote: "在九州迎來歲末最後一天，用海風與美食替今年畫下句點！"
+                    },
+                    {
+                        id: "kumamoto",
+                        icon: "🏯",
+                        title: "熊本名城制霸",
+                        condition: "完成 Day 7「熊本城」與「櫻之馬場城彩苑」打卡",
+                        progress: `${(isDayTitleDone(7, "熊本城") ? 1 : 0) + (isDayTitleDone(7, "櫻之馬場城彩苑") ? 1 : 0)}/2`,
+                        unlocked: isDayTitleDone(7, "熊本城") && isDayTitleDone(7, "櫻之馬場城彩苑"),
+                        quote: "元旦參拜黑色武者之城，海膽可樂餅與馬肉餅通通拿下！"
+                    },
+                    {
+                        id: "aso",
+                        icon: "🌋",
+                        title: "阿蘇火山征服者",
+                        condition: "完成 Day 8「草千里」與「阿蘇中岳火山口」打卡",
+                        progress: `${(isDayTitleDone(8, "草千里") ? 1 : 0) + (isDayTitleDone(8, "阿蘇中岳火山口") ? 1 : 0)}/2`,
+                        unlocked: isDayTitleDone(8, "草千里") && isDayTitleDone(8, "阿蘇中岳火山口"),
+                        quote: "零度低溫也擋不住熱血，親眼見證地球呼吸的震撼大景！"
+                    },
+                    {
+                        id: "strawberry",
+                        icon: "🍓",
+                        title: "九州草莓大富翁",
+                        condition: "必買「草莓」分類累計購入 4 種以上",
+                        progress: `${Math.min(strawberryCount, 4)}/4`,
+                        unlocked: strawberryCount >= 4,
+                        quote: "甘王、唐津小姐、熊紅、菊池糖蜜…實現日本草莓自由！"
+                    },
+                    {
+                        id: "dorayaki_sweetheart",
+                        icon: "🍮",
+                        title: "銅鑼燒雙雄甜心",
+                        condition: "同時購入 Uchi Café 與 Chateraise 紅豆銅鑼燒",
+                        progress: `${dorayakiCount}/2`,
+                        unlocked: dorayakiBothDone,
+                        quote: "冷藏與室溫雙雄對決，深夜來一顆甜度剛好的幸福！"
+                    },
+                    {
+                        id: "fried_night_owl",
+                        icon: "🐔",
+                        title: "炸物宵夜魂",
+                        condition: "購入「努努雞」或「烤雞胗／柚子醋雞胗」任 1 項",
+                        progress: snackFriedDone ? "1/1" : "0/1",
+                        unlocked: snackFriedDone,
+                        quote: "冰涼飲料配酥脆炸物，這才是日本夜晚的正確打開方式！"
+                    },
+                    {
+                        id: "konbini",
+                        icon: "🏪",
+                        title: "日本超商美食家",
+                        condition: "LAWSON / 全家 / 7-11 合計購入 8 項以上",
+                        progress: `${Math.min(konbiniCount, 8)}/8`,
+                        unlocked: konbiniCount >= 8,
+                        quote: "每天宵夜與早餐都靠三大超商續命，甜點與炸物全制霸！"
+                    },
+                    {
+                        id: "food_critic",
+                        icon: "⭐",
+                        title: "挑剔美食評論家",
+                        condition: "必買戰利品累計給出 5 個以上品項星等評分",
+                        progress: `${Math.min(ratedCount, 5)}/5`,
+                        unlocked: ratedCount >= 5,
+                        quote: "每一口都認真打分數，回國後就是最真實的九州避雷／推坑指南！"
+                    },
+                    {
+                        id: "driver",
+                        icon: "🚗",
+                        title: "零失誤金牌老司機",
+                        condition: "完成 Day 9「加油站」與「ORIX還車」打卡",
+                        progress: `${(isDayTitleDone(9, "加油站") ? 1 : 0) + (isDayTitleDone(9, "ORIX") ? 1 : 0)}/2`,
+                        unlocked: isDayTitleDone(9, "加油站") && isDayTitleDone(9, "ORIX"),
+                        quote: "右駕雪胎、加滿跳停、準時還車，完美收官平安回家！"
+                    }
+                ];
+
+                const baseUnlockedCount = baseBadges.filter(b => b.unlocked).length;
+
+                return [
+                    ...baseBadges,
+                    {
+                        id: "legend_master",
+                        icon: "👑",
+                        title: "九州傳說制霸王",
+                        condition: "累計解鎖 12 枚以上九州徽章",
+                        progress: `${Math.min(baseUnlockedCount, 12)}/12`,
+                        unlocked: baseUnlockedCount >= 12,
+                        quote: "從博多、佐世保、福岡到阿蘇，這趟九州自駕已經寫下傳說！"
+                    }
+                ];
+            }, [itinerary, doneItinerary, shops, shoppingState]);
+
+            const unlockedCount = achievementsList.filter(a => a.unlocked).length;
+
+            // 記錄上一次的解鎖狀態與啟動時間，避免重新開啟 App 或雲端同步初期誤觸發動畫
+            const prevUnlockedRef = useRef(null);
+            const mountTimeRef = useRef(Date.now());
+
+            useEffect(() => {
+                const currentUnlockedIds = achievementsList
+                    .filter(a => a.unlocked)
+                    .map(a => a.id);
+
+                // 初次掛載或剛開啟 App 的 2 秒內（含 Firebase onSnapshot 初始同步期）僅建立/同步基準，不跳動畫
+                if (prevUnlockedRef.current === null || (Date.now() - mountTimeRef.current) < 2000) {
+                    prevUnlockedRef.current = currentUnlockedIds;
+                    return;
+                }
+
+                // 找出「上一刻尚未解鎖，這一刻剛變成已解鎖」的徽章（包含取消後重新解鎖）
+                const justUnlocked = achievementsList.filter(
+                    a => a.unlocked && !prevUnlockedRef.current.includes(a.id)
+                );
+
+                if (justUnlocked.length > 0) {
+                    const latest = justUnlocked[justUnlocked.length - 1];
+                    setLatestUnlockedId(latest.id);
+                    if (navigator.vibrate) navigator.vibrate([60, 40, 100]);
+                    showToast(`🏆 成就解鎖：${latest.title}！`, "award");
+                }
+
+                prevUnlockedRef.current = currentUnlockedIds;
+            }, [achievementsList]);
 
             // 必買清單配色
             const shopColors = {
@@ -1521,6 +1815,12 @@
                                     <span className="bg-white/30 dark:bg-black/40 px-2 py-0.5 rounded-full font-bold shadow-sm flex items-center gap-1 border border-white/40 [text-shadow:_0_1px_2px_rgb(0_0_0_/_30%)] text-[11px]">
                                         <Icon name="calendar-clock" size={12} /> 出發倒數 {daysLeft} 天
                                     </span>
+                                    <button 
+                                        onClick={() => { setSelectedBadge(null); setShowAchievements(true); }}
+                                        className="bg-amber-400/90 hover:bg-amber-300 text-slate-900 px-2.5 py-0.5 rounded-full font-black shadow-sm flex items-center gap-1 border border-amber-200 text-[11px] active:scale-95 transition-all"
+                                    >
+                                        <span>🏆</span> {unlockedCount}/{achievementsList.length}
+                                    </button>
                                     {!hasCloud && <span className="bg-red-500/80 px-2 py-0.5 rounded-full font-bold shadow-sm flex items-center gap-1 border border-red-300/50 [text-shadow:_0_1px_2px_rgb(0_0_0_/_30%)] text-[11px]"><Icon name="database" size={12} /> 本地</span>}
                                 </div>
                             </div>
@@ -1827,8 +2127,14 @@
                                                                 e.preventDefault();
                                                                 if (!isDone) {
                                                                     toggleItineraryDone(activeDay, idx);
-                                                                    const url = it.externalUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.mapQuery || it.title)}`;
-                                                                    window.open(url, '_blank', 'noopener,noreferrer');
+                                                                    if (it.jumpToShop) {
+                                                                        setStarFilter('all'); // 確保星等篩選為全部，避免該分類被隱藏
+                                                                        setTargetShopCat(it.jumpToShop);
+                                                                        setActiveTab('shopping');
+                                                                    } else {
+                                                                        const url = it.externalUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.mapQuery || it.title)}`;
+                                                                        window.open(url, '_blank', 'noopener,noreferrer');
+                                                                    }
                                                                 } else {
                                                                     toggleItineraryDone(activeDay, idx);
                                                                 }
@@ -2076,7 +2382,7 @@
                                     {filteredShops.map((s, idx) => {
                                         const theme = shopColors[s.color] || shopColors.pink;
                                         return (
-                                            <div key={idx} className={`bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border-l-4 ${theme.border} transition-colors`}>
+                                            <div key={idx} id={`shop-cat-${s.cat}`} className={`bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border-l-4 ${theme.border} transition-colors`}>
                                                 <div className="flex justify-between items-start mb-3">
                                                     <h3 className={`font-bold ${theme.title}`}>{s.cat}</h3>
                                                     {isAdminMode && (
@@ -2613,6 +2919,131 @@
                             </button>
                         ))}
                     </nav>
+
+                    {/* 🏆 九州成就徽章牆 Modal */}
+                    {showAchievements && (
+                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-5 animate-fade-in" onClick={() => setShowAchievements(false)}>
+                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+                                {/* 標題列 */}
+                                <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center bg-gradient-to-r from-amber-50 to-orange-50 dark:from-slate-800 dark:to-slate-800">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xl">🏆</span>
+                                        <h3 className="font-black text-slate-800 dark:text-slate-100">九州制霸成就牆</h3>
+                                    </div>
+                                    <button className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" onClick={() => setShowAchievements(false)}>
+                                        <Icon name="x" size={20} />
+                                    </button>
+                                </div>
+
+                                <div className="p-5 overflow-y-auto space-y-4">
+                                    {/* 總進度條 */}
+                                    <div className="bg-slate-50 dark:bg-slate-700/40 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">目前集章進度</span>
+                                            <span className="text-sm font-black text-amber-500">
+                                                {unlockedCount} / {achievementsList.length} ({Math.round((unlockedCount / achievementsList.length) * 100)}%)
+                                            </span>
+                                        </div>
+                                        <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5 overflow-hidden">
+                                            <div 
+                                                className="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-700" 
+                                                style={{ width: `${(unlockedCount / achievementsList.length) * 100}%` }} 
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* 狀態篩選列 */}
+                                    <div className="flex gap-1.5 bg-slate-100 dark:bg-slate-900/60 p-1 rounded-xl">
+                                        {[
+                                            { id: 'all', label: `全部 (${achievementsList.length})` },
+                                            { id: 'unlocked', label: `已解鎖 (${unlockedCount})` },
+                                            { id: 'locked', label: `未解鎖 (${achievementsList.length - unlockedCount})` }
+                                        ].map(f => (
+                                            <button
+                                                key={f.id}
+                                                onClick={() => setAchievementFilter(f.id)}
+                                                className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                                                    achievementFilter === f.id
+                                                        ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400 shadow-sm'
+                                                        : 'text-slate-500 dark:text-slate-400'
+                                                }`}
+                                            >
+                                                {f.label}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {/* 九宮格徽章 */}
+                                    <div className="grid grid-cols-3 gap-2.5">
+                                        {achievementsList
+                                            .filter(b => {
+                                                if (achievementFilter === 'unlocked') return b.unlocked;
+                                                if (achievementFilter === 'locked') return !b.unlocked;
+                                                return true;
+                                            })
+                                            .map(badge => {
+                                                const isSelected = selectedBadge?.id === badge.id;
+                                                const isLatest = latestUnlockedId === badge.id && badge.unlocked;
+                                                return (
+                                                    <button
+                                                        key={badge.id}
+                                                        onClick={() => setSelectedBadge(badge)}
+                                                        className={`relative p-3 rounded-2xl border flex flex-col items-center text-center transition-all active:scale-95 ${
+                                                            badge.unlocked 
+                                                                ? 'bg-gradient-to-b from-amber-50/80 to-orange-50/50 dark:from-amber-900/20 dark:to-orange-900/10 border-amber-300 dark:border-amber-700/70 shadow-sm' 
+                                                                : 'bg-slate-50/70 dark:bg-slate-800/60 border-slate-100 dark:border-slate-700 opacity-60'
+                                                        } ${isSelected ? 'ring-2 ring-amber-400' : ''}`}
+                                                    >
+                                                        {isLatest && (
+                                                            <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full shadow">
+                                                                NEW
+                                                            </span>
+                                                        )}
+                                                        <div className={`text-3xl mb-1.5 transition-transform ${badge.unlocked ? 'scale-105 drop-shadow-sm' : 'grayscale opacity-40'}`}>
+                                                            {badge.icon}
+                                                        </div>
+                                                        <span className={`text-[11px] font-black leading-tight line-clamp-1 ${badge.unlocked ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500'}`}>
+                                                            {badge.title}
+                                                        </span>
+                                                        <span className={`mt-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                                                            badge.unlocked 
+                                                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' 
+                                                                : 'bg-slate-200/80 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                                                        }`}>
+                                                            {badge.unlocked ? '已解鎖' : badge.progress}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                    </div>
+
+                                    {/* 點擊徽章後的詳細說明卡 */}
+                                    <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-slate-700/40 border border-blue-100 dark:border-slate-600 text-xs">
+                                        {selectedBadge ? (
+                                            <div>
+                                                <div className="flex items-center justify-between mb-1">
+                                                    <span className="font-black text-slate-800 dark:text-slate-100 text-sm">
+                                                        {selectedBadge.icon} {selectedBadge.title}
+                                                    </span>
+                                                    <span className={`text-[10px] font-bold ${selectedBadge.unlocked ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+                                                        進度：{selectedBadge.progress}
+                                                    </span>
+                                                </div>
+                                                <p className="text-slate-500 dark:text-slate-400 mb-1.5">🎯 條件：{selectedBadge.condition}</p>
+                                                <p className={`font-bold leading-relaxed ${selectedBadge.unlocked ? 'text-amber-700 dark:text-amber-300' : 'text-slate-400 dark:text-slate-500 italic'}`}>
+                                                    {selectedBadge.unlocked ? `✨ ${selectedBadge.quote}` : '🔒 解鎖後即可查看專屬紀念小語！'}
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            <p className="text-center text-slate-400 dark:text-slate-500 py-2">
+                                                👆 點擊上方任一徽章查看解鎖條件與紀念小語
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Shopping Modal */}
                     {editingItem && (
