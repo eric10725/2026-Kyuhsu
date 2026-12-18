@@ -921,14 +921,14 @@
             // desc一定要有，不然頁面會跑不出來
             const localItineraryData = { 
                 1: { date: "12/26 (六)", title: "會師博多，消夜看體力🍜", items: [
-                    { type: 'house', time: "11:00", title: "溫暖的家", desc: "🐤 早餐可以吃飽一點，中餐預計2點\n⚠️ 最晚11:00出發，提早3hr抵達機場吃中餐", mapQuery: "老爺胡卡山莊 600嘉義市東區大雅路一段288巷" },
-                    { type: 'plane-takeoff', time: "12:30", title: "高雄小港機場(KHH)", desc: "🚗 約1h30m\n🅿️ 大程國際停車場\n💴 3F大廳東側台灣銀行領日幣?w", mapQuery: "大程國際停車場" },
+                    { type: 'house', time: "11:00", title: "溫暖的家", desc: "🐤 早餐可以吃飽一點，中餐預計2點\n⚠️ 最晚1100出發，提早3hr抵達機場吃中餐", mapQuery: "老爺胡卡山莊 600嘉義市東區大雅路一段288巷" },
+                    { type: 'plane-takeoff', time: "12:30", title: "高雄小港機場(KHH)", desc: "🚗 約1h30m\n🅿️ 大程國際停車場\n💴 3F大廳東側台灣銀行領日幣6w", mapQuery: "大程國際停車場" },
                     { type: 'ticket-check', time: "機票", title: "航班 BR120", desc: "✈️ BR120 高雄→福岡，飛行時長2h25m\n⚠️ 點選icon查看電子機票", externalUrl: "https://drive.google.com/drive/folders/1edAxOOzrnVQSbC2kkVAHbxgp7y4v1NQB?usp=sharing" },
                     { type: 'utensils', time: "午餐", title: "南苑貴賓室", desc: "📍出境大廳3F\n💳 玉山無限卡\n🤤 推薦: 現做牛肉麵\n🐤 預計2點左右吃中餐，晚餐會比較晚吃", mapQuery: "南苑國際商務中心 Southern Premium Lounge(南苑貴賓室)" },
                     { type: 'plane-landing', time: "15:30 - 18:55", title: "福岡機場(FUK)", desc: "", mapQuery: "福岡機場" },
                     { type: 'car', time: "19:30 - 19:50", title: "計程車", desc: "🚕 1F入境大廳外1~4號月台", mapQuery: "国際線2-4番タクシー乗り場" },
-                    { type: 'bed', time: "住宿", title: "LIVEIL HAKATAEKIMAE", desc: "🚕 約15min\n🔥 冰箱、微波爐、電磁爐、洗衣機\n🐤 一個人幫瓜洗澡、一個人去賣場快速買", mapQuery: "LIVEIL HAKATAEKIMAE", mapCode: "132 905 89*72\n 〒812-0011 福岡県福岡市博多区博多駅前4丁目31-11" },
-                    { type: 'scroll-text', time: "訂單", title: "住宿訂單", desc: "🧾 點選icon查看住宿訂單、入住說明", externalUrl: "https://drive.google.com/drive/folders/1pBQ-4NSGoOXpr_MuiJTYetm8GLLGjVRx?usp=sharing" },
+                    { type: 'bed', time: "住宿", title: "LIVEIL HAKATAEKIMAE", desc: "🚕 約15min\n🔥 冰箱、微波爐、電磁爐(需插電源，按左下角解鎖按鈕3秒)、洗衣機\n🐤 一個人幫瓜洗澡、一個人去賣場快速買", mapQuery: "LIVEIL HAKATAEKIMAE", mapCode: "132 905 89*72\n 〒812-0011 福岡県福岡市博多区博多駅前4丁目31-11" },
+                    { type: 'scroll-text', time: "訂單", title: "住宿訂單+說明", desc: "⚠️ 摘要: 根據圖片找到後門、腳踏車停車場31號位置找到507鑰匙盒、密碼5117、退房鑰匙放回鑰匙盒內並告知房東\n🧾 點選icon查看住宿訂單、入住說明", externalUrl: "https://drive.google.com/drive/folders/1pBQ-4NSGoOXpr_MuiJTYetm8GLLGjVRx?usp=sharing" },
                     { type: 'shopping-bag', time: "晚餐", title: "附近711、MaxValue超市", desc: "🕧 MaxValue(~24)\n 🛒 買晚餐/隔天早餐", mapQuery: "Maxvalu Express Hakata Fire Department Dori Shop" },
                     { type: 'utensils', time: "消夜", title: "博多一幸舍拉麵", desc: "🥹 還有體力吃拉麵嗎QQ", mapQuery: "博多一幸舍 博多本店" }
                 ]},
@@ -936,6 +936,7 @@
                     { type: 'utensils', time: "08:00", title: "早餐自理", desc: "" },
                     { type: 'car', time: "09:00 弘", title: "ORIX博多車站前博多口店", desc: "🚶‍♂️ 約15min\n⚠️ 租車三寶: 護照、台灣駕照、日文譯本，駕駛弘姝\n🚙 WA class(+兒童座椅、ETC、導航、雪胎)\n💳 玉山Pi卡(0902)", mapQuery: "ORIX博多車站前博多口店" },
                     { type: 'scroll-text', time: "訂單", title: "租車訂單", desc: "🧾 點選icon查看租車訂單", externalUrl: "https://drive.google.com/drive/folders/1swUcludnk4pnIKrH70kxABsrzDnRS3lc?usp=sharing" },
+                    { type: 'triangle-exclamation-point', time: "有空時", title: "給房東車牌", desc: "⚠️ 12/31 airbnb住宿房東要求車牌" }
                     { type: 'shopping-bag', time: "09:00 姝恬", title: "MaxValue超市", desc: "🛒 買接下來2天所需飲料、晚餐、消夜、點心、酒...\n🔥 豪斯登堡住宿僅有冰箱", mapQuery: "Maxvalu Express Hakata Fire Department Dori Shop" },
                     { type: 'fuel', time: "10:30", title: "金立服務區", desc: "🚗 住宿處出發約1h，路途剩40min(到佐賀美食)、1h(到豪斯登堡)\n🤤 熱門麵包店Vent Et Lune(哈密瓜波羅)\n🐤 旁邊有公園/藥草園可走走", mapQuery: "金立公園SA専用駐車場入口, 日本〒849-0906 Saga, Kinryumachi", mapCode: "87 592 168*61" },
                     { type: 'utensils', time: "佐賀美食", title: "豆腐 佐嘉平川屋", desc: "🤤 推薦: 溫泉湯豆腐定食、豆乳霜淇淋、豆乳麻糬\n⚠️ 無法訂位，人太多就pass", mapQuery: "佐嘉平川屋 嬉野店", mapCode: "104 043 579*23" },
@@ -975,18 +976,21 @@
                 ]},
                 5: { date: "12/30 (三)", title: "麵包超人公子耗電計畫🍞", items: [
                     { type: 'utensils', time: "07:30", title: "早餐自理", desc: "" },    
-                    { type: 'camera', time: "09:00", title: "櫛田神社", desc: "🚶‍♂️ 約20min", mapQuery: "福岡櫛田神社" },
-                    { type: 'camera', time: "10:00", title: "麵包超人博物館", desc: "🚶‍♂️ 約10min\n5F 看表演、做照片吊飾/相框/刺繡包...\n6F 免費全家福入場照/面具頭套DIY、吃麵包", mapQuery: "福岡麵包超人兒童博物館 in 購物商場" },
+                    { type: 'circle-letter-p', time: "停車", title: "停車處", desc: "🚗 約10min、🅿️ 停在B3平面停車場", mapQuery: "リバレイン駐車場", mapCode: "13 348 239*08" },
+                    { type: 'camera', time: "10:00", title: "麵包超人博物館", desc: "🚶‍♂️ 可從停車場直接電梯上樓\n5F 看表演、做照片吊飾/相框/刺繡包...\n6F 免費全家福入場照/面具頭套DIY、吃麵包", mapQuery: "福岡麵包超人兒童博物館 in 購物商場" },
                     { type: 'ticket-check', time: "門票", title: "麵包超人博物館門票", desc: "🎟️ 點選icon查看門票", externalUrl: "https://drive.google.com/file/d/1IAMcpd9bDUxczzF467inn1FYq7VIG4MO/view?usp=sharing" },
                     { type: 'route', time: "遊玩路線", title: "活動表", desc: "0945 6F學校: 跟著音樂跳舞\n1030 5F劇場: 舞蹈表演+腳色迎賓\n🎟️ 點選icon查看活動表", externalUrl: "https://www.fukuoka-anpanman.jp/foreign/images/tc/schedules/nrc6apqo72nr9tgy6rzqdphkogao46.jpg" },
-                    { type: 'utensils', time: "中餐", title: "鰻魚四代目菊川", desc: "🤤 鰻魚三吃飯盒、整尾一本鰻魚飯盒...\n⚠️ 離開麵包超人前先預定(google map有連結)", mapQuery: "うなぎ四代目菊川 中洲春吉店" },
+                    { type: 'utensils', time: "中餐", title: "鰻櫃 和食備長", desc: "🤤 鰻魚三吃飯盒、整尾一本鰻魚飯盒...\n⚠️ 1130開門就先預定(google map有連結)", mapQuery: "ひつまぶし 和食 備長 中洲川端店" },
+                    { type: 'circle-letter-p', time: "停車", title: "住宿停車處", desc: "🚗 約10min、🅿️ 房東找的停車位(免費)\n⚠️ 住宿處路小，停好車在過去", mapQuery: "1-chōme-12-39 Haruyoshi", mapCode: "13 289 638*77" },
                     { type: 'bed', time: "住宿", title: "春吉の家", desc: "🐤 可外帶回住宿處吃中餐、瓜睡午覺", mapQuery: "春吉の家 Haruyoshi House", mapCode: "13 289 667*45" },
+                    { type: 'circle-letter-p', time: "停車", title: "博多車站停車處", desc: "🚗 約10min、🅿️ 收費立體停車場(Yodobashi/Lopia可折抵)", mapQuery: "NPC24Hヨドバシ博多パーキング", mapCode: "13 320 176*46" },
                     { type: 'shopping-bag', time: "下午~晚上", title: "博多車站", desc: "🚶‍♂️ 約20min\n🤤 買爆...", mapQuery: "博多駅", mapCode: "13 320 352*11" }, 
                     { type: 'shopping-cart', time: "必買清單", title: "博多車站 阪急百貨B1", desc: "🛒 點選icon查看必買清單", jumpToShop: "博多車站 阪急百貨B1" },
                     { type: 'shopping-bag', time: "下午~晚上", title: "Dacomecca", desc: "🤤 推薦: 炭烤香腸堡、明太子法棍、開心果生乳包(現場限定)...\n🛒 買隔天早餐(線上預訂)\n🕧 07~19(預定自取11'~18)", mapQuery: "Dacomecca" },
                     { type: 'utensils', time: "晚餐", title: "燒肉中心 博多 HARAMITASU", desc: "🤤 AI推薦: 招牌橫膈膜2~3份、特選黑毛和牛及嚴選牛7種拼盤1份、笑福牛舌、黑毛和牛壽喜燒莎朗、沖繩阿古豬香腸\n🐤 蛋花湯、鹽味雞腿肉、冷麵" },
                     { type: 'shopping-bag', time: "下午~晚上", title: "Bon Repas Timbre", desc: "🤤 類似LOPIA，有九州在地美食、熟食、麵包、水果...\n🛒 買隔天早餐/中餐(海之中道)、飲料/消夜/點心/酒...", mapQuery: "ボンラパス タンブル" },
                     { type: 'shopping-cart', time: "必買清單", title: "Bon Repas Timbre", desc: "🛒 點選icon查看必買清單", jumpToShop: "Bon Repas Timbre" },
+                    { type: 'circle-letter-p', time: "停車", title: "住宿停車處", desc: "🚗 約10min、🅿️ 房東找的停車位(免費)\n⚠️ 住宿處路小，停好車在過去", mapQuery: "1-chōme-12-39 Haruyoshi", mapCode: "13 289 638*77" },
                     { type: 'bed', time: "住宿", title: "春吉の家", desc: "🔥 冰箱、微波爐、電磁爐、烤箱、電鍋\n🤤 走路5分鐘有超市(~17)/便利商店", mapQuery: "春吉の家 Haruyoshi House", mapCode: "13 289 667*45" }
                 ]},
                 6: { date: "12/31 (四)", title: "看海豚吹海風，佛系倒數🐬", items: [
@@ -996,11 +1000,12 @@
                     { type: 'route', time: "早上~中午", title: "遊玩路線", desc: "1050 1F海獸島舞台 海豹表演(約10min)\n1130 2F 海豚/海獅表演(約30min，第5牌後才不會濕)\n1245 1F海獸島舞台 企鵝表演(約10min)\n1300 1-2F大型水族箱 餵食秀" },
                     { type: 'utensils', time: "午餐", title: "restaurant Reilly", desc: "⚠️ 1030開門，看狀況抽號碼牌\n🐬 看能不能找海豚池第一排座位\n🤤 推薦: 炸鯖魚排咖哩飯、牛肉丼、造型牛肉漢堡、烏龍麵", mapQuery: "マリンワールドレストラン レストラン・レイリー restaurant Reilly" },
                     { type: 'shopping-bag', time: "下午", title: "LALA PORT福岡", desc: "🚗 約1h、🅿️ 免費\n1F 久世福商店、明月堂、Reganet超市、Market351(熟食多)\n🛒 買當天晚餐/隔天早餐，飲料/消夜/點心/酒可多買1天份\n🕧 11~18(年末提早關門)", mapQuery: "ららぽーと福岡", mapCode: "13 233 420*76" },
-                    { type: 'bed', time: "住宿", title: "春吉の家", desc: "🔥 冰箱、微波爐、電磁爐、烤箱、電鍋\n🤤 走路5分鐘有超市(~17)/便利商店", mapQuery: "春吉の家 Haruyoshi House", mapCode: "13 289 667*45" }
+                    { type: 'bed', time: "住宿", title: "GoodStay505", desc: "🚕 約40min、🅿️ 免費大樓後方停車場(入口窄!)\n🔥 冰箱、微波爐、火爐、烤箱、洗衣機", mapQuery: "日本〒830-0018 Fukuoka, Kurume, Torimachi, 111-26 日進ビル 301号室", mapCode: "37 527 445*46" },
+                    { type: 'scroll-text', time: "訂單", title: "住宿訂單+說明", desc: "⚠️ 摘要: 不可暫停門口、搭電梯到5F 505、密碼000505、外出帶鑰匙、check out鑰匙留在內無須鎖門\n🧾 點選icon查看住宿訂單、入住說明", externalUrl: "https://drive.google.com/drive/folders/1YslSLmZ1Q6d-f8G75fxlJzOOqXbDhvtS?usp=sharing" }
                 ]},
                 7: { date: "1/1 (五)", title: "元旦逛名城，躲阿蘇泡湯♨️", items: [
                     { type: 'utensils', time: "07:00", title: "早餐自理", desc: "" },
-                    { type: 'camera', time: "08:00", title: "熊本城", desc: "🚗 約2h(盡量0800~0830出門)\n⚠️ 1/1有迎春活動，容易塞車", mapQuery: "熊本城二の丸駐車場", mapCode: "29 489 254*68" },
+                    { type: 'camera', time: "08:00", title: "熊本城", desc: "🚗 約1h30m\n⚠️ 1/1有迎春活動，容易塞車", mapQuery: "熊本城二の丸駐車場", mapCode: "29 489 254*68" },
                     { type: 'circle-letter-p', time: "停車場", title: "熊本城停車場狀況", desc: "⚠️ 熊本城1/1免費入園，有迎春活動，限定只能從北口入園/南口離開", externalUrl: "https://www.daiwalease.co.jp/parking/kumamotojyo.html" },
                     { type: 'utensils', time: "點心", title: "櫻之馬場城彩苑", desc: "🤤 推薦: 天草海食(海膽可樂餅)、高田蒲鉾(傳統魚漿炸物)、菅乃屋(炸馬肉餅)、...", mapQuery: "桜の馬場 城彩苑" },
                     { type: 'shopping-cart', time: "必買清單", title: "櫻之馬場城彩苑", desc: "🛒 點選icon查看必買清單", jumpToShop: "櫻之馬場城彩苑" },
