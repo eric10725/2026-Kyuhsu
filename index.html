@@ -777,6 +777,27 @@
                 return "cloud-sun";
             };
 
+            const getTempBadgeClass = (minTemp, maxTemp) => {
+                const refTemp = maxTemp ?? minTemp;
+                if (refTemp === null || refTemp === undefined) return 'bg-slate-600/90';
+                if (refTemp <= 0) return 'bg-indigo-600/90';
+                if (refTemp <= 8) return 'bg-sky-600/90';
+                if (refTemp <= 16) return 'bg-teal-600/90';
+                if (refTemp <= 24) return 'bg-amber-500/90';
+                return 'bg-rose-500/90';
+            };
+
+            const getPopBadgeClass = (popStr) => {
+                if (!popStr) return 'bg-blue-600/90';
+                const nums = String(popStr).match(/\d+/g)?.map(Number) || [];
+                if (nums.length === 0) return 'bg-blue-600/90';
+                const maxPop = Math.max(...nums);
+                if (maxPop <= 20) return 'bg-sky-500/90';
+                if (maxPop <= 40) return 'bg-teal-600/90';
+                if (maxPop <= 60) return 'bg-amber-500/90';
+                return 'bg-indigo-600/90';
+            };
+
             useEffect(() => {
                 const fetchAllDaysWeather = async () => {
                     try {
@@ -785,57 +806,109 @@
                         const officeDataMap = {};
 
                         await Promise.all(uniqueOffices.map(async (code) => {
-                            const res = await fetch(`https://www.jma.go.jp/bosai/forecast/data/forecast/${code}.json`);
+                            const res = await fetch(`https://www.jma.go.jp/bosai/forecast/data/forecast/${code}.json`, { cache: 'no-store' });
                             officeDataMap[code] = await res.json();
                         }));
 
-                        // 2. 針對每一天 (Day 1 ~ Day 9) 解析對應日期與子區域的天氣
+                        const toIsoDateKey = (dateStr) => {
+                            const m = (dateStr || '').match(/(\d{1,2})\/(\d{1,2})/);
+                            if (!m) return null;
+                            const month = parseInt(m[1], 10);
+                            const day = parseInt(m[2], 10);
+                            const year = month === 1 ? 2027 : 2026;
+                            return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                        };
+
+                        const codeToWeatherText = (code) => {
+                            const c = String(code || '');
+                            if (!c) return '';
+                            if (c.startsWith('4')) return '下雪';
+                            if (c.startsWith('3')) return '雨天';
+                            if (c.startsWith('2')) return '多雲';
+                            if (c.startsWith('1')) return '晴天';
+                            return '';
+                        };
+
+                        const pushNum = (arr, val) => {
+                            if (val !== undefined && val !== null && val !== '') {
+                                const n = Number(val);
+                                if (!Number.isNaN(n)) arr.push(n);
+                            }
+                        };
+
+                        // 2. 針對每一天 (Day 1 ~ Day 9) 解析對應日期與子區域的天氣與氣溫
                         const finalMap = {};
 
                         Object.keys(itinerary).forEach(dayKey => {
                             const dayNum = parseInt(dayKey, 10);
                             const config = dayWeatherConfig[dayNum] || { officeCode: '400000', areaCode: '400010', name: '福岡' };
                             const rawData = officeDataMap[config.officeCode];
-                            const targetDateStr = itinerary[dayNum]?.date?.split(' ')[0]; // 取得如 "12/26" 或 "1/1"
+                            const targetIsoKey = toIsoDateKey(itinerary[dayNum]?.date);
 
-                            if (!rawData || !targetDateStr) return;
+                            if (!Array.isArray(rawData) || !targetIsoKey) return;
 
                             let weatherText = '';
+                            let fallbackWeatherText = '';
                             let popList = [];
+                            let tempMinList = [];
+                            let tempMaxList = [];
 
                             rawData.forEach((d, dataIndex) => {
-                                const tsWeather = d.timeSeries.find(ts => ts.areas.some(a => a.weathers));
-                                const tsPops = d.timeSeries.find(ts => ts.areas.some(a => a.pops));
+                                const timeSeries = Array.isArray(d?.timeSeries) ? d.timeSeries : [];
+                                const tsWeather = timeSeries.find(ts => ts.areas?.some(a => a.weathers || a.weatherCodes));
+                                const tsPops = timeSeries.find(ts => ts.areas?.some(a => a.pops));
+                                const tsTemp = timeSeries.find(ts => ts.areas?.some(a => a.temps || a.tempsMin || a.tempsMax));
 
                                 if (tsPops) {
-                                    const areaObj = tsPops.areas.find(a => a.area.code === config.areaCode) || tsPops.areas[0];
-                                    tsPops.timeDefines.forEach((timeStr, idx) => {
-                                        const dateMatch = timeStr.match(/(\d{4})-(\d{2})-(\d{2})/);
-                                        if (!dateMatch) return;
-                                        const dateKey = `${parseInt(dateMatch[2], 10)}/${parseInt(dateMatch[3], 10)}`;
-                                        if (dateKey === targetDateStr) {
-                                            const popVal = areaObj.pops[idx];
-                                            if (popVal && popVal !== "") popList.push(parseInt(popVal, 10));
+                                    const areaObj = tsPops.areas.find(a => a.area?.code === config.areaCode) || tsPops.areas[0];
+                                    (tsPops.timeDefines || []).forEach((timeStr, idx) => {
+                                        if (String(timeStr).slice(0, 10) === targetIsoKey) {
+                                            pushNum(popList, areaObj?.pops?.[idx]);
                                         }
                                     });
                                 }
 
                                 if (tsWeather) {
-                                    const areaObj = tsWeather.areas.find(a => a.area.code === config.areaCode) || tsWeather.areas[0];
-                                    tsWeather.timeDefines.forEach((timeStr, idx) => {
-                                        const dateMatch = timeStr.match(/(\d{4})-(\d{2})-(\d{2})/);
-                                        if (!dateMatch) return;
-                                        const dateKey = `${parseInt(dateMatch[2], 10)}/${parseInt(dateMatch[3], 10)}`;
-                                        if (dateKey === targetDateStr) {
-                                            const jpWeather = areaObj.weathers[idx] ? areaObj.weathers[idx].replace(/ /g, ' ') : '';
+                                    const areaObj = tsWeather.areas.find(a => a.area?.code === config.areaCode) || tsWeather.areas[0];
+                                    (tsWeather.timeDefines || []).forEach((timeStr, idx) => {
+                                        if (String(timeStr).slice(0, 10) === targetIsoKey) {
+                                            const jpWeather = areaObj?.weathers?.[idx] ? areaObj.weathers[idx].replace(/ /g, ' ') : '';
                                             const translated = translateWeather(jpWeather);
-                                            if (!weatherText || dataIndex === 0) weatherText = translated;
+                                            if (translated && (!weatherText || dataIndex === 0)) {
+                                                weatherText = translated;
+                                            }
+                                            if (!fallbackWeatherText && areaObj?.weatherCodes?.[idx]) {
+                                                fallbackWeatherText = codeToWeatherText(areaObj.weatherCodes[idx]);
+                                            }
                                         }
                                     });
                                 }
+
+                                if (tsTemp) {
+                                    const areaObj = tsTemp.areas.find(a => a.area?.code === config.areaCode) || tsTemp.areas[0];
+                                    const defines = tsTemp.timeDefines || [];
+                                    defines.forEach((timeStr, idx) => {
+                                        if (String(timeStr).slice(0, 10) !== targetIsoKey) return;
+                                        if (Array.isArray(areaObj?.tempsMin)) pushNum(tempMinList, areaObj.tempsMin[idx]);
+                                        if (Array.isArray(areaObj?.tempsMax)) pushNum(tempMaxList, areaObj.tempsMax[idx]);
+                                    });
+                                    if (Array.isArray(areaObj?.temps)) {
+                                        defines.forEach((timeStr, idx) => {
+                                            if (String(timeStr).slice(0, 10) === targetIsoKey) {
+                                                const v = areaObj.temps[idx];
+                                                pushNum(tempMinList, v);
+                                                pushNum(tempMaxList, v);
+                                            }
+                                        });
+                                    }
+                                }
                             });
 
-                            if (weatherText) {
+                            const finalWeather = weatherText || fallbackWeatherText;
+                            const tempMin = tempMinList.length ? Math.min(...tempMinList) : null;
+                            const tempMax = tempMaxList.length ? Math.max(...tempMaxList) : null;
+
+                            if (finalWeather || popList.length > 0 || tempMin !== null || tempMax !== null) {
                                 let popDisplay = null;
                                 if (popList.length > 0) {
                                     const minPop = Math.min(...popList);
@@ -843,8 +916,10 @@
                                     popDisplay = minPop === maxPop ? `${minPop}` : `${minPop}~${maxPop}`;
                                 }
                                 finalMap[dayNum] = {
-                                    weather: weatherText,
+                                    weather: finalWeather || '預報更新中',
                                     pop: popDisplay,
+                                    tempMin,
+                                    tempMax,
                                     areaName: config.name
                                 };
                             }
@@ -857,7 +932,7 @@
                 };
 
                 fetchAllDaysWeather();
-            }, [itinerary]); // 當你在上帝模式修改行程日期時，會自動重新對應預報
+            }, [itinerary]);
             
             // 雲端即時搜尋引擎：對接日本氣象廳官方區域字典
             const searchJmaArea = async (query) => {
@@ -1111,7 +1186,7 @@
                     { type: 'bed', time: "住宿", title: "Hotel Europe", desc: "🔥 冰箱、電水壺、咖啡機、投幣式洗衣房(洗400烘100)\n⚠️ 和櫃檯確認隔天行李運送服務時間\n⚠️ 可以先收一下行李", mapQuery: "ホテルヨーロッパ ハウステンボス" },
                     { type: 'croissant', time: "預定", title: "Dacomecca", desc: "🛒 買12/31早餐(線上預訂)\n🕧 07~19(預定自取11'~18)\n🤤 推薦: 炭烤香腸堡、明太子法棍...\n⚠️ 弘帳號有先點: 碳烤香腸堡、明太子法棍、漢堡、法式火腿三明治、芝麻麵包", externalUrl: "https://dacomecca.com/" }
                 ]},
-                4: { date: "12/29 (二)", title: "來福岡?吃爆美食先🍡", items: [
+                4: { date: "12/29 (二)", title: "來福岡吃爆美食先🍡", items: [
                     { type: 'utensils', time: "07:30", title: "飯店早餐", desc: "🤤 Anchor's Lounge和洋式buffet\n⚠️ 早點吃，想再拍照可以提早入園(0900)\n⚠️ 注意行李運送服務時間" },
                     { type: 'ship', time: "10:00", title: "遊船", desc: "🛥️ 歐洲大飯店→迎賓區碼頭\n⚠️ 1000、1023、1045各一班", mapQuery: "ホテルヨーロッパ ハウステンボス" },
                     { type: 'shopping-bag', time: "11:30", title: "TOSU outlet", desc: "🚗 約1h30m、🅿️ 免費\n🤤 美食街: Gelato pique cafe、築地銀だこ(章魚燒)...\n🐤 主要是下車走走放電", mapQuery: "Tosu Premium Outlets", mapCode: "37 856 350*08" },
@@ -1143,7 +1218,7 @@
                     { type: 'circle-letter-p', time: "停車", title: "住宿停車處", desc: "🚗 約10min、🅿️ 房東找的停車位(免費)\n⚠️ 住宿處路小，停好車在過去", mapQuery: "1-chōme-12-39 Haruyoshi", mapCode: "13 289 638*77" },
                     { type: 'bed', time: "住宿", title: "春吉の家", desc: "🔥 冰箱、微波爐、電磁爐、烤箱、電鍋\n🤤 走路5分鐘有超市(~17)/便利商店", mapQuery: "春吉の家 Haruyoshi House", mapCode: "13 289 667*45" }
                 ]},
-                6: { date: "12/31 (四)", title: "看海豚吹海風，佛系倒數🐬", items: [
+                6: { date: "12/31 (四)", title: "看海豚逛街，佛系倒數🐬", items: [
                     { type: 'utensils', time: "07:30", title: "早餐自理", desc: "" },
                     { type: 'camera', time: "09:00", title: "海洋世界海之中道", desc: "🚗 約1h(盡量開門就到)", mapQuery: "マリンワールド海の中道", mapCode: "135 538 36*62" },
                     { type: 'ticket-check', time: "門票", title: "海洋世界海之中道門票", desc: "🎟️ 點選icon查看門票", externalUrl: "https://drive.google.com/file/d/12XUh3UqMbxexu_xTJcW0-sgGtWZP3E4D/view?usp=sharing" },
@@ -2284,8 +2359,13 @@
                                                         <span className="text-blue-700 dark:text-blue-200 font-black mr-1">[{weatherMap[activeDay].areaName}]</span>
                                                         {weatherMap[activeDay].weather}
                                                     </div>
+                                                    {(weatherMap[activeDay].tempMin !== null || weatherMap[activeDay].tempMax !== null) && (
+                                                        <div className={`${getTempBadgeClass(weatherMap[activeDay].tempMin, weatherMap[activeDay].tempMax)} text-white px-2 py-1 rounded text-[10px] font-black shrink-0 whitespace-nowrap shadow-sm transition-colors`}>
+                                                            {weatherMap[activeDay].tempMin ?? '?'}~{weatherMap[activeDay].tempMax ?? '?'}°C
+                                                        </div>
+                                                    )}
                                                     {weatherMap[activeDay].pop && (
-                                                        <div className="bg-blue-600 dark:bg-blue-500 text-white px-2 py-1 rounded text-[10px] font-black shrink-0 whitespace-nowrap shadow-sm">
+                                                        <div className={`${getPopBadgeClass(weatherMap[activeDay].pop)} text-white px-2 py-1 rounded text-[10px] font-black shrink-0 whitespace-nowrap shadow-sm transition-colors`}>
                                                             降雨 {weatherMap[activeDay].pop}%
                                                         </div>
                                                     )}
