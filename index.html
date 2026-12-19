@@ -1660,7 +1660,7 @@
                 if (suitcases.length === 0) return showToast("請先新增行李箱", "alert-circle");
                 const firstId = suitcases[0].id;
                 const nextMap = {};
-                packing.forEach(p => p.items.forEach(it => { nextMap[it] = firstId; }));
+                packing.forEach((p, pIdx) => p.items.forEach(it => { nextMap[`${pIdx}-${it}`] = firstId; }));
                 setItemSuitcaseMap(nextMap);
                 autoSync({ itemSuitcaseMap: nextMap });
                 showToast("已全部分配至第一個行李箱", "check-circle");
@@ -1668,7 +1668,16 @@
 
             // 計算總數與進度
             const totalPackingItems = useMemo(() => packing.reduce((sum, p) => sum + p.items.length, 0), [packing]);
-            const checkedPackingCount = Object.values(itemSuitcaseMap).filter(id => id > 0).length;
+            const checkedPackingCount = useMemo(() => {
+                let count = 0;
+                packing.forEach((p, pIdx) => {
+                    p.items.forEach(it => {
+                        const sId = itemSuitcaseMap[`${pIdx}-${it}`] ?? itemSuitcaseMap[it] ?? 0;
+                        if (sId > 0) count++;
+                    });
+                });
+                return count;
+            }, [packing, itemSuitcaseMap]);
             const packingProgress = totalPackingItems === 0 ? 0 : Math.round((checkedPackingCount / totalPackingItems) * 100);
             // 退稅資訊內容
             const taxFreeGuides = [
@@ -2455,9 +2464,12 @@
                                         <span className={`text-2xl font-black ${packingProgress === 100 ? 'text-emerald-500' : 'theme-accent-text'}`}>{packingProgress}%</span>
                                     </div>
                                     <div className="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-3 overflow-hidden shadow-inner">
-                                        <div 
-                                            className={`h-full rounded-full transition-all duration-700 ${packingProgress === 100 ? 'bg-emerald-500' : ''}`} 
-                                            style={{ width: `${packingProgress}%` }}
+                                        <div
+                                            className="h-full min-h-[12px] rounded-full transition-all duration-700"
+                                            style={{
+                                                width: `${packingProgress}%`,
+                                                backgroundColor: packingProgress === 100 ? '#10b981' : 'var(--accent-primary)'
+                                            }}
                                         />
                                     </div>
                                 </div>
@@ -2492,7 +2504,7 @@
                                 {/* 📦 行李清單 (分配邏輯版) */}
                                 {packing.map(({ cat, items: its }, pIdx) => {
                                     const filteredIts = its.filter(it => {
-                                        const sId = itemSuitcaseMap[it] || 0;
+                                        const sId = itemSuitcaseMap[`${pIdx}-${it}`] ?? itemSuitcaseMap[it] ?? 0;
                                         const curS = suitcases.find(s => s.id === sId);
                                         
                                         // 搜尋邏輯
@@ -2521,14 +2533,15 @@
                                             </div>
                                             <div className="p-1">
                                                 {filteredIts.map(it => {
-                                                    const sId = itemSuitcaseMap[it] || 0;
+                                                    const mapKey = `${pIdx}-${it}`;
+                                                    const sId = itemSuitcaseMap[mapKey] ?? itemSuitcaseMap[it] ?? 0;
                                                     const curS = suitcases.find(s => s.id === sId);
                                                     return (
                                                         <div key={it} 
                                                             onClick={() => {
                                                                 const curIdx = suitcases.findIndex(s => s.id === sId);
                                                                 let nextId = (curIdx === -1) ? (suitcases[0]?.id || 0) : (curIdx < suitcases.length - 1 ? suitcases[curIdx + 1].id : 0);
-                                                                const newMap = { ...itemSuitcaseMap, [it]: nextId };
+                                                                const newMap = { ...itemSuitcaseMap, [mapKey]: nextId };
                                                                 setItemSuitcaseMap(newMap);
                                                                 autoSync({ itemSuitcaseMap: newMap });
                                                                 if (navigator.vibrate) navigator.vibrate(10);
