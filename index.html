@@ -63,6 +63,124 @@
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         /* 避免 Babel 渲染前內容閃爍 */
         [v-cloak] { display: none; }
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-muted: #f1f5f9;
+            --border-card: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-primary: #2563eb;
+            --accent-soft: #eff6ff;
+            --header-grad: linear-gradient(90deg, rgba(8, 145, 178, 0.78), rgba(37, 99, 235, 0.78), rgba(79, 70, 229, 0.78));
+            --header-border: rgba(255, 255, 255, 0.35);
+            --nav-slider: #eff6ff;
+            --nav-active: #2563eb;
+        }
+        html[data-palette="light-washi"] {
+            --bg-page: #faf6f0;
+            --bg-card: #fffdf9;
+            --bg-muted: #f3ece2;
+            --border-card: #e7dccb;
+            --text-primary: #292524;
+            --text-secondary: #57534e;
+            --accent-primary: #c2410c;
+            --accent-soft: #ffedd5;
+            --header-grad: linear-gradient(90deg, rgba(194, 65, 12, 0.85), rgba(217, 119, 6, 0.82), rgba(180, 83, 9, 0.85));
+            --header-border: rgba(254, 243, 199, 0.45);
+            --nav-slider: #ffedd5;
+            --nav-active: #c2410c;
+        }
+        html[data-palette="light-matcha"] {
+            --bg-page: #f2f7f4;
+            --bg-card: #fcfffd;
+            --bg-muted: #e4efe8;
+            --border-card: #cde0d4;
+            --text-primary: #14281d;
+            --text-secondary: #3f5e4d;
+            --accent-primary: #15803d;
+            --accent-soft: #dcfce7;
+            --header-grad: linear-gradient(90deg, rgba(21, 128, 61, 0.84), rgba(13, 148, 136, 0.80), rgba(63, 98, 18, 0.84));
+            --header-border: rgba(220, 252, 231, 0.45);
+            --nav-slider: #dcfce7;
+            --nav-active: #15803d;
+        }
+        html.dark, html[data-palette^="dark-"] {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-muted: #334155;
+            --border-card: #334155;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent-primary: #38bdf8;
+            --accent-soft: rgba(30, 58, 138, 0.45);
+            --header-grad: linear-gradient(90deg, rgba(15, 23, 42, 0.90), rgba(30, 27, 75, 0.90), rgba(30, 58, 138, 0.88));
+            --header-border: rgba(148, 163, 184, 0.25);
+            --nav-slider: rgba(30, 58, 138, 0.45);
+            --nav-active: #38bdf8;
+        }
+        html.dark[data-palette="dark-amber"] {
+            --bg-page: #14100d;
+            --bg-card: #241c16;
+            --bg-muted: #362920;
+            --border-card: #4a372a;
+            --text-primary: #f5ebe0;
+            --text-secondary: #d6c3b0;
+            --accent-primary: #f59e0b;
+            --accent-soft: rgba(120, 53, 15, 0.45);
+            --header-grad: linear-gradient(90deg, rgba(69, 26, 3, 0.92), rgba(120, 53, 15, 0.88), rgba(41, 23, 12, 0.92));
+            --header-border: rgba(251, 191, 36, 0.28);
+            --nav-slider: rgba(120, 53, 15, 0.45);
+            --nav-active: #fbbf24;
+        }
+        html.dark[data-palette="dark-aurora"] {
+            --bg-page: #071318;
+            --bg-card: #0f2229;
+            --bg-muted: #17343f;
+            --border-card: #1f4654;
+            --text-primary: #e0f2fe;
+            --text-secondary: #8ab4c4;
+            --accent-primary: #2dd4bf;
+            --accent-soft: rgba(19, 78, 74, 0.50);
+            --header-grad: linear-gradient(90deg, rgba(6, 78, 59, 0.90), rgba(15, 118, 110, 0.84), rgba(17, 24, 39, 0.92));
+            --header-border: rgba(45, 212, 191, 0.30);
+            --nav-slider: rgba(19, 78, 74, 0.50);
+            --nav-active: #2dd4bf;
+        }
+        body.theme-skinned {
+            background-color: var(--bg-page) !important;
+            color: var(--text-primary) !important;
+        }
+        header.theme-header {
+            background-image: var(--header-grad) !important;
+            border-color: var(--header-border) !important;
+        }
+        .theme-surface {
+            background-color: var(--bg-card) !important;
+            border-color: var(--border-card) !important;
+        }
+        .theme-muted {
+            background-color: var(--bg-muted) !important;
+        }
+        .theme-accent-text {
+            color: var(--accent-primary) !important;
+        }
+        .theme-nav-slider {
+            background-color: var(--nav-slider) !important;
+        }
+        nav button.nav-active-themed {
+            color: var(--nav-active) !important;
+        }
+        .theme-sticky-surface {
+            background-color: var(--bg-card) !important;
+            background-color: color-mix(in srgb, var(--bg-card) 82%, transparent) !important;
+            border-color: var(--border-card) !important;
+        }
+        .theme-accent-btn {
+            background-color: var(--accent-soft) !important;
+            color: var(--accent-primary) !important;
+            border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent) !important;
+        }
     </style>
     <script>
         (function() {
@@ -118,7 +236,7 @@
             <div class="animate-bounce mb-4">
                 <div class="text-7xl drop-shadow-xl">♨️</div>
             </div>
-            <h1 class="text-2xl font-black text-blue-600 dark:text-cyan-400 tracking-wider drop-shadow-sm mb-2">
+            <h1 class="text-2xl font-black theme-accent-btn dark:text-cyan-400 tracking-wider drop-shadow-sm mb-2">
                 2026 九州自駕遊
             </h1>
             <div class="flex items-center gap-2 text-blue-400 dark:text-slate-500 font-bold text-sm animate-pulse">
@@ -162,7 +280,7 @@
             />
         );
 
-        // 收納盒元件 (支援平滑展開動畫)
+        // 收納盒元件 (支援平滑展開動畫 + 6 組主題變數)
         const DocAccordion = ({ cat, expandedDocCat, setExpandedDocCat, colorClass, isAdminMode, onEdit }) => {
             const isExpanded = expandedDocCat === cat.title;
             const theme = colorClass === 'blue' ? 
@@ -170,14 +288,14 @@
                 { bg: 'bg-pink-50 dark:bg-pink-900/30', text: 'text-pink-600 dark:text-pink-400', icon: 'text-pink-500 dark:text-pink-400' };
 
             return (
-                <div className="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm transition-colors">
-                    <div className={`w-full flex justify-between items-center pr-3 transition-colors ${isExpanded ? theme.bg : 'bg-white dark:bg-slate-800'}`}>
+                <div className="border theme-surface rounded-2xl overflow-hidden shadow-sm transition-colors">
+                    <div className={`w-full flex justify-between items-center pr-3 transition-colors ${isExpanded ? 'theme-muted' : 'theme-surface'}`}>
                         <button 
                             onClick={() => setExpandedDocCat(isExpanded ? null : cat.title)}
                             className="flex-1 flex justify-between items-center p-4"
                         >
                             <div className="flex items-center gap-3">
-                                <div className={`p-2 rounded-lg transition-colors ${isExpanded ? 'bg-white dark:bg-slate-800 shadow-sm ' + theme.icon : 'bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-500'}`}>
+                                <div className={`p-2 rounded-lg transition-colors ${isExpanded ? 'theme-surface shadow-sm ' + theme.icon : 'theme-muted text-slate-400 dark:text-slate-500'}`}>
                                     <Icon name={cat.icon} size={18} />
                                 </div>
                                 <span className={`font-bold text-sm transition-colors ${isExpanded ? theme.text : 'text-slate-600 dark:text-slate-300'}`}>{cat.title}</span>
@@ -189,7 +307,7 @@
                         {isAdminMode && (
                             <button 
                                 onClick={onEdit}
-                                className={`shrink-0 p-1.5 ml-2 rounded-lg active:scale-90 transition-all ${isExpanded ? 'bg-white/50 dark:bg-slate-800/50 text-blue-500' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-blue-500'}`}
+                                className={`shrink-0 p-1.5 ml-2 rounded-lg active:scale-90 transition-all ${isExpanded ? 'bg-white/50 dark:bg-slate-800/50 text-blue-500' : 'theme-muted text-slate-500 hover:text-blue-500'}`}
                             >
                                 <Icon name="pencil" size={14} />
                             </button>
@@ -200,11 +318,11 @@
                         className={`grid transition-all duration-300 ease-in-out ${isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                     >
                         <div className="overflow-hidden">
-                            <div className="p-3 bg-white dark:bg-slate-800 space-y-2">
+                            <div className="p-3 theme-surface space-y-2">
                                 {cat.links.map((link, i) => (
                                     <a 
                                         key={i} href={link.url} target="_blank" rel="noopener noreferrer"
-                                        className="flex items-center justify-between p-3.5 bg-slate-50/80 dark:bg-slate-700/30 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl border border-slate-100 dark:border-slate-600 active:scale-[0.98] transition-all"
+                                        className="flex items-center justify-between p-3.5 theme-muted hover:opacity-90 rounded-xl border border-slate-200/60 dark:border-white/10 active:scale-[0.98] transition-all"
                                     >
                                         <div className="flex items-center gap-3">
                                             <Icon name="external-link" size={16} className="text-slate-400 dark:text-slate-500" />
@@ -251,7 +369,7 @@
             const [isSynced, setIsSynced] = useState(false);
 
             const [jpyInput, setJpyInput] = useState('');
-            const [expandedJpCat, setExpandedJpCat] = useState('null');
+            const [expandedJpCat, setExpandedJpCat] = useState(null);
             const [expandedTaxCat, setExpandedTaxCat] = useState(null);
             const [expandedDocCat, setExpandedDocCat] = useState(null);
             const [flashcardText, setFlashcardText] = useState(null);
@@ -482,6 +600,38 @@
                     document.body.classList.remove('bg-slate-900');
                 }
             }, [isDarkMode]);
+
+            // 配色
+            const THEME_PALETTES = {
+                light: [
+                    { id: 'light-sky', name: '九州晴空', swatch: '#2563eb' },
+                    { id: 'light-washi', name: '有田和紙', swatch: '#c2410c' },
+                    { id: 'light-matcha', name: '阿蘇抹茶', swatch: '#15803d' }
+                ],
+                dark: [
+                    { id: 'dark-night', name: '博多夜燈', swatch: '#38bdf8' },
+                    { id: 'dark-amber', name: '內牧琥珀', swatch: '#f59e0b' },
+                    { id: 'dark-aurora', name: '星夜極光', swatch: '#2dd4bf' }
+                ]
+            };
+
+            const [lightPalette, setLightPalette] = useState(() => localStorage.getItem('kyushu_light_palette') || 'light-sky');
+            const [darkPalette, setDarkPalette] = useState(() => localStorage.getItem('kyushu_dark_palette') || 'dark-night');
+            const [showPalettePicker, setShowPalettePicker] = useState(false);
+
+            const activePaletteId = isDarkMode ? darkPalette : lightPalette;
+            const activePaletteObj = (isDarkMode ? THEME_PALETTES.dark : THEME_PALETTES.light)
+                .find(p => p.id === activePaletteId) || THEME_PALETTES[isDarkMode ? 'dark' : 'light'][0];
+
+            useEffect(() => {
+                document.documentElement.setAttribute('data-palette', activePaletteId);
+                document.body.classList.add('theme-skinned');
+                if (isDarkMode) {
+                    localStorage.setItem('kyushu_dark_palette', darkPalette);
+                } else {
+                    localStorage.setItem('kyushu_light_palette', lightPalette);
+                }
+            }, [isDarkMode, lightPalette, darkPalette, activePaletteId]);
 
             // 網頁載入時，檢查之前有沒有存過停車位置
             useEffect(() => {
@@ -1806,7 +1956,7 @@
                         )}
                     </div>
                     {/* Header */}
-                    <header className="pt-[max(1.25rem,env(safe-area-inset-top))] px-5 pb-5 bg-gradient-to-r from-cyan-600/70 via-blue-600/70 to-indigo-600/70 dark:from-slate-900/85 dark:via-indigo-950/85 dark:to-blue-900/85 backdrop-blur-xl text-white shadow-lg rounded-b-3xl sticky top-0 z-40 transition-colors border-b border-white/30 dark:border-slate-700/50 animate-gradient-xy">
+                    <header className="pt-[max(1.25rem,env(safe-area-inset-top))] px-5 pb-5 bg-gradient-to-r from-cyan-600/70 via-blue-600/70 to-indigo-600/70 dark:from-slate-900/85 dark:via-indigo-950/85 dark:to-blue-900/85 backdrop-blur-xl text-white shadow-lg rounded-b-3xl sticky top-0 z-40 transition-colors border-b border-white/30 dark:border-slate-700/50 animate-gradient-xy theme-header">
                         {/* 💡 修正：改用 items-start 讓左右兩邊從頂部開始對齊 */}
                         <div className="flex justify-between items-start">
                             
@@ -1854,6 +2004,13 @@
                                         <div className={`flex items-center justify-center transition-transform duration-500 ${isDarkMode ? 'scale-110' : 'scale-100'}`}>
                                             <Icon name={isDarkMode ? "moon" : "sun"} size={16} className={`${isDarkMode ? "text-yellow-300" : "text-amber-200"} drop-shadow-sm`} />
                                         </div>
+                                    </button>
+                                    <button
+                                        onClick={() => { setShowPalettePicker(!showPalettePicker); setShowAccounting(false); setShowCarLocator(false); }}
+                                        className={`w-8 h-8 shrink-0 rounded-full transition-colors flex items-center justify-center border ${showPalettePicker ? 'bg-white/40 border-white/50' : 'bg-white/10 hover:bg-white/20 border-white/30'} active:scale-95`}
+                                        title="切換配色主題"
+                                    >
+                                        <Icon name="palette" size={16} className="drop-shadow-sm" />
                                     </button>
                                     <div className="ml-1 pl-2 border-l border-white/30 dark:border-slate-700">
                                         <Icon name={hasCloud ? "cloud" : "cloud-off"} size={16} className="opacity-90 drop-shadow-md" />
@@ -1953,8 +2110,8 @@
                                         <Icon name="arrow-right-left" size={16} className="text-slate-400 dark:text-cyan-200 shrink-0" />
                                         
                                         {/* 右側：台幣顯示區 */}
-                                        <div className="flex items-center gap-2 flex-1 bg-blue-50 dark:bg-blue-900/40 rounded-xl p-2 pl-3 border border-blue-100 dark:border-blue-800/30 overflow-hidden">
-                                            <span className="text-sm font-bold text-blue-600 dark:text-cyan-200">NT$</span>
+                                        <div className="flex items-center gap-2 flex-1 rounded-xl p-2 pl-3 border border-blue-100 dark:border-blue-800/30 overflow-hidden theme-nav-slider">
+                                            <span className="text-sm font-bold theme-accent-btn">NT$</span>
                                             <span className="font-bold text-blue-700 dark:text-white text-sm truncate">
                                                 {twdAmount ? twdAmount.toLocaleString() : '0'}
                                             </span>
@@ -2001,6 +2158,34 @@
                                 </div>
                             </div>
                         </div>
+                        {/* 面板三：色票選擇面板 */}
+                        <div
+                            className={`transition-all duration-300 ease-in-out overflow-hidden ${showPalettePicker ? 'opacity-100 mt-3' : 'opacity-0 mt-0 pointer-events-none'}`}
+                            style={{ display: 'grid', gridTemplateRows: showPalettePicker ? '1fr' : '0fr' }}
+                        >
+                            <div className="min-h-0">
+                                <div className="bg-black/25 backdrop-blur-md rounded-2xl p-3 border border-white/20 flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-bold text-white/90 shrink-0">
+                                        {isDarkMode ? '暗色主題' : '亮色主題'}：{activePaletteObj.name}
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        {(isDarkMode ? THEME_PALETTES.dark : THEME_PALETTES.light).map(p => (
+                                            <button
+                                                key={p.id}
+                                                onClick={() => {
+                                                    if (isDarkMode) setDarkPalette(p.id);
+                                                    else setLightPalette(p.id);
+                                                    showToast(`已切換為「${p.name}」`, 'palette');
+                                                }}
+                                                className={`w-7 h-7 rounded-full border-2 transition-transform active:scale-90 ${activePaletteId === p.id ? 'border-white scale-110 ring-2 ring-white/50' : 'border-white/40 opacity-80'}`}
+                                                style={{ backgroundColor: p.swatch }}
+                                                title={p.name}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </header>
 
                     {/* Content */}
@@ -2008,13 +2193,14 @@
                         {activeTab === 'itinerary' && (
                             
                             <div className="space-y-4 animate-slide-up" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEndHandler}>
-                                <div id="day-menu-container" className="relative flex justify-between gap-2 bg-white dark:bg-slate-800 p-2 rounded-2xl shadow-sm overflow-x-auto hide-scrollbar transition-colors">
+                                <div id="day-menu-container" className="relative flex justify-between gap-2 bg-white dark:bg-slate-800 theme-muted p-2 rounded-2xl shadow-sm overflow-x-auto hide-scrollbar transition-colors">
                                     
                                     {/* 動態滑動方塊 */}
-                                    <div 
-                                        className="absolute left-0 top-0 bg-blue-500 rounded-xl shadow-md transition-all duration-300 ease-out z-0"
-                                        style={{ 
-                                            transform: `translate(${sliderStyle.left}px, ${sliderStyle.top}px)`, 
+                                    <div
+                                        className="absolute left-0 top-0 rounded-xl shadow-md transition-all duration-300 ease-out z-0"
+                                        style={{
+                                            backgroundColor: 'color-mix(in srgb, var(--accent-primary) 70%, transparent)',
+                                            transform: `translate(${sliderStyle.left}px, ${sliderStyle.top}px)`,
                                             width: `${sliderStyle.width}px`,
                                             height: `${sliderStyle.height}px`,
                                             opacity: sliderStyle.opacity
@@ -2025,9 +2211,10 @@
                                     {Object.keys(itinerary).map(key => {
                                         const d = parseInt(key);
                                         return (
-                                            <button 
-                                                key={d} id={`day-btn-${d}`} onClick={() => setActiveDay(d)} 
-                                                className={`relative z-10 px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap shrink-0 ${activeDay === d ? `text-white scale-105 ${sliderStyle.width === 0 ? 'bg-blue-500' : ''}` : 'text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50'}`}
+                                            <button
+                                                key={d} id={`day-btn-${d}`} onClick={() => setActiveDay(d)}
+                                                style={activeDay === d && sliderStyle.width === 0 ? { backgroundColor: 'color-mix(in srgb, var(--accent-primary) 70%, transparent)' } : undefined}
+                                                className={`relative z-10 px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap shrink-0 ${activeDay === d ? 'text-white scale-105' : 'text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50'}`}
                                             >
                                                 Day {d}
                                             </button>
@@ -2040,16 +2227,16 @@
                                                 setItinerary({...itinerary, [nextDay]: { date: "新日期", title: "新標題", items: [] }});
                                                 setHasUnsavedChanges(true);
                                             }} 
-                                            className="relative z-10 px-3 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-blue-500 shrink-0 border border-dashed border-slate-300 dark:border-slate-600"
+                                            className="relative z-10 px-3 py-2 rounded-xl text-xs font-bold text-slate-400 hover:theme-accent-text shrink-0 border border-dashed border-slate-300 dark:border-slate-600"
                                         >
                                             + 天數
                                         </button>
                                     )}
                                 </div>
-                                <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
-                                    <div className="sticky top-[108px] z-30 bg-white/70 dark:bg-slate-800/70 backdrop-blur-md pt-2 -mt-2 border-b dark:border-slate-700 mb-0 pb-2 flex flex-col gap-2 transition-colors">
+                                <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
+                                    <div className="sticky top-[108px] z-30 bg-white/70 dark:bg-slate-800/70 theme-sticky-surface backdrop-blur-md pt-2 -mt-2 border-b dark:border-slate-700 mb-0 pb-2 flex flex-col gap-2 transition-colors">
                                         <div className="flex justify-between items-center w-full">
-                                            <h2 className="font-bold text-lg text-blue-600 dark:text-blue-400 drop-shadow-sm px-1 leading-tight">
+                                            <h2 className="font-bold text-lg theme-accent-btn theme-accent-text drop-shadow-sm px-1 leading-tight">
                                                 {itinerary[activeDay].date} {itinerary[activeDay].title}
                                             </h2>
                                             <button 
@@ -2069,10 +2256,10 @@
                                                         .filter(loc => !loc.match(/嘉義|台中|高雄|台灣|國際停車場|嘟嘟房|老爺|航空站/)) // 過濾台灣地標
                                                         .map(loc => encodeURIComponent(loc)).join('/');
                                                         
-                                                    if(waypoints) window.open(`https://www.google.com/maps/dir/$${waypoints}`, '_blank');
+                                                    if(waypoints) window.open(`https://www.google.com/maps/dir/${waypoints}`, '_blank');
                                                     else showToast('今日無導航地標', 'alert-circle');
                                                 }}
-                                                className="shrink-0 ml-2 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 shadow-sm hover:bg-blue-200 dark:hover:bg-blue-800 active:scale-95 transition-all flex items-center justify-center"
+                                                className="shrink-0 ml-2 w-8 h-8 rounded-full theme-accent-btn border shadow-sm hover:opacity-90 active:scale-95 transition-all flex items-center justify-center"
                                                 title="開啟今日路線全覽"
                                             >
                                                 <Icon name="map" size={16} />
@@ -2080,9 +2267,9 @@
                                         </div>
                                         <div className="w-full flex justify-end">
                                             {weatherMap[activeDay] ? (
-                                                <div className="text-[11px] bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 p-2 rounded-lg font-bold flex items-center gap-2 shadow-sm border border-blue-100 dark:border-blue-800/50 max-w-full animate-fade-in duration-500">
+                                                <div className="text-[11px] bg-blue-50 dark:bg-blue-900/30 theme-accent-btn dark:text-blue-300 p-2 rounded-lg font-bold flex items-center gap-2 shadow-sm border border-blue-100 dark:border-blue-800/50 max-w-full animate-fade-in duration-500">
                                                     <div className="shrink-0 flex items-center">
-                                                        <Icon name={getWeatherIcon(weatherMap[activeDay].weather)} size={16} className="text-blue-500 dark:text-blue-400 drop-shadow-sm" /> 
+                                                        <Icon name={getWeatherIcon(weatherMap[activeDay].weather)} size={16} className="theme-accent-text dark:theme-accent-text drop-shadow-sm" /> 
                                                     </div>
                                                     <div className="leading-snug">
                                                         <span className="text-blue-700 dark:text-blue-200 font-black mr-1">[{weatherMap[activeDay].areaName}]</span>
@@ -2111,7 +2298,7 @@
                                         {/* 右側：MapCode 開關按鈕 (精簡文字版) */}
                                         <button 
                                             onClick={() => setShowMapCode(!showMapCode)}
-                                            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold transition-all active:scale-95 border ${showMapCode ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-700/50 text-slate-400 dark:text-slate-500 border-slate-100 dark:border-slate-700/50'}`}
+                                            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold transition-all active:scale-95 border ${showMapCode ? 'bg-blue-50 dark:bg-blue-900/30 theme-accent-btn dark:theme-accent-btn border-blue-200 dark:border-blue-800' : 'bg-slate-50 dark:bg-slate-700/50 text-slate-400 dark:text-slate-500 border-slate-100 dark:border-slate-700/50'}`}
                                         >
                                             <Icon name={showMapCode ? "eye" : "eye-off"} size={12} />
                                             MapCode
@@ -2147,11 +2334,11 @@
                                                             style={{ transform: isDone ? 'rotateY(360deg)' : 'rotateY(0deg)' }}
                                                             className={`w-10 h-10 shrink-0 rounded-full border shadow-sm flex items-center justify-center active:scale-90
                                                                 transition-all duration-500 relative z-10
-                                                                ${isDone 
-                                                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-500 dark:bg-emerald-900/30 dark:border-emerald-800/50 dark:text-emerald-400' 
-                                                                    : isLive 
-                                                                        ? 'bg-red-50 border-red-300 text-red-600 dark:bg-red-900/50 dark:border-red-600 dark:text-red-400' 
-                                                                        : 'bg-blue-50 hover:bg-blue-100 border-blue-100 text-blue-600 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400'
+                                                                ${isDone
+                                                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-500 dark:bg-emerald-900/30 dark:border-emerald-800/50 dark:text-emerald-400'
+                                                                    : isLive
+                                                                        ? 'bg-red-50 border-red-300 text-red-600 dark:bg-red-900/50 dark:border-red-600 dark:text-red-400'
+                                                                        : 'theme-accent-btn hover:opacity-90'
                                                                 }`}
                                                         >
                                                             <div className={`flex items-center justify-center transition-transform duration-500 ${isDone ? 'scale-110' : 'scale-100'}`}>
@@ -2186,9 +2373,9 @@
                                                             {/* 💡 上帝模式：顯示編輯按鈕 */}
                                                             {isAdminMode && (
                                                                 <div className="shrink-0 flex items-center gap-1 bg-slate-100 dark:bg-slate-700/50 p-1 rounded-lg">
-                                                                    <button onClick={(e) => { e.stopPropagation(); moveItineraryItem(activeDay, idx, -1); }} disabled={idx === 0} className="p-1 text-slate-400 hover:text-blue-500 disabled:opacity-20"><Icon name="arrow-up" size={14} /></button>
-                                                                    <button onClick={(e) => { e.stopPropagation(); moveItineraryItem(activeDay, idx, 1); }} disabled={idx === itinerary[activeDay].items.length - 1} className="p-1 text-slate-400 hover:text-blue-500 disabled:opacity-20"><Icon name="arrow-down" size={14} /></button>
-                                                                    <button onClick={(e) => { e.stopPropagation(); setEditItineraryItem({ day: activeDay, idx, item: { ...it } }); }} className="p-1 text-slate-500 hover:text-blue-500"><Icon name="pencil" size={14} /></button>
+                                                                    <button onClick={(e) => { e.stopPropagation(); moveItineraryItem(activeDay, idx, -1); }} disabled={idx === 0} className="p-1 text-slate-400 hover:theme-accent-text disabled:opacity-20"><Icon name="arrow-up" size={14} /></button>
+                                                                    <button onClick={(e) => { e.stopPropagation(); moveItineraryItem(activeDay, idx, 1); }} disabled={idx === itinerary[activeDay].items.length - 1} className="p-1 text-slate-400 hover:theme-accent-text disabled:opacity-20"><Icon name="arrow-down" size={14} /></button>
+                                                                    <button onClick={(e) => { e.stopPropagation(); setEditItineraryItem({ day: activeDay, idx, item: { ...it } }); }} className="p-1 text-slate-500 hover:theme-accent-text"><Icon name="pencil" size={14} /></button>
                                                                 </div>
                                                             )}
                                                         </div>
@@ -2202,7 +2389,7 @@
                                                                 onClick={(e) => { e.stopPropagation(); setFlashcardText(it.mapCode); }}
                                                                 className="mt-1.5 inline-flex items-center gap-1.5 animate-in fade-in bg-slate-50 dark:bg-slate-700/30 px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-600 active:scale-95 cursor-pointer transition-colors"
                                                             >
-                                                                <span className="text-[8px] font-black text-blue-500 dark:text-blue-400 tracking-widest bg-blue-100 dark:bg-blue-900/50 px-1 rounded-sm">
+                                                                <span className="text-[8px] font-black theme-accent-text dark:text-blue-400 tracking-widest bg-blue-100 dark:bg-blue-900/50 px-1 rounded-sm">
                                                                     MapCode
                                                                 </span>
                                                                 <span className="text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200 tracking-widest">
@@ -2219,7 +2406,7 @@
                                         {isAdminMode && (
                                             <button 
                                                 onClick={() => setEditItineraryItem({ day: activeDay, idx: itinerary[activeDay].items.length, item: { time: '', title: '新行程', type: 'map-pin', desc: '', mapQuery: '', mapCode: '' } })} 
-                                                className="w-full mt-4 py-3 border-2 border-dashed border-blue-200 dark:border-blue-900/50 text-blue-500 dark:text-blue-400 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 active:scale-95 transition-all"
+                                                className="w-full mt-4 py-3 border-2 border-dashed border-blue-200 dark:border-blue-900/50 theme-accent-text dark:text-blue-400 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 active:scale-95 transition-all"
                                             >
                                                 <Icon name="plus" size={18} /> 新增行程
                                             </button>
@@ -2234,10 +2421,10 @@
                                 {/* 頂部標題與控制項 */}
                                 <div className="flex justify-between items-center flex-wrap gap-2">
                                     <h2 className="font-bold text-xl flex items-center gap-2 text-slate-800 dark:text-slate-200">
-                                        <Icon name="check-square" className="text-blue-500" /> 行前清單
+                                        <Icon name="check-square" className="theme-accent-text" /> 行前清單
                                     </h2>
                                     <div className="flex items-center gap-2 ml-auto">
-                                        <button onClick={selectAllPackingItems} className="text-xs bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-lg font-bold active:scale-95 transition-all">全選</button>
+                                        <button onClick={selectAllPackingItems} className="text-xs theme-accent-btn border px-3 py-1.5 rounded-lg font-bold active:scale-95 transition-all">全選</button>
                                         <button onClick={clearCheckedItems} className="text-xs bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg font-bold transition-colors">清除全部</button>
                                         <select 
                                             value={suitcaseFilter} 
@@ -2259,31 +2446,35 @@
                                 </div>
                                 
                                 {/* 📊 行李準備進度條 */}
-                                <div className={`p-5 rounded-2xl shadow-sm border transition-colors duration-500 ${packingProgress === 100 ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700'}`}>
+                                <div className={`p-5 rounded-2xl shadow-sm border transition-colors duration-500 ${packingProgress === 100 ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800' : 'theme-surface'}`}>
                                     <div className="flex justify-between items-end mb-3">
                                         <div className="flex items-baseline gap-2">
                                             <span className={`text-sm font-bold ${packingProgress === 100 ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-300'}`}>準備進度</span>
                                             <span className="text-[11px] text-slate-400 font-medium">已完成 {checkedPackingCount} / {totalPackingItems} 項</span>
                                         </div>
-                                        <span className={`text-2xl font-black ${packingProgress === 100 ? 'text-emerald-500' : 'text-blue-500'}`}>{packingProgress}%</span>
+                                        <span className={`text-2xl font-black ${packingProgress === 100 ? 'text-emerald-500' : 'theme-accent-text'}`}>{packingProgress}%</span>
                                     </div>
                                     <div className="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-3 overflow-hidden shadow-inner">
-                                        <div className={`h-full rounded-full transition-all duration-700 ${packingProgress === 100 ? 'bg-emerald-500' : 'bg-blue-500'}`} style={{ width: `${packingProgress}%` }} />
+                                        <div 
+                                            className={`h-full rounded-full transition-all duration-700 ${packingProgress === 100 ? 'bg-emerald-500' : ''}`} 
+                                            style={{ width: `${packingProgress}%` }}
+                                        />
                                     </div>
                                 </div>
 
+
                                 {/* 🔍 快速搜尋 */}
-                                <div className="sticky top-[100px] z-10 py-1 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-md">
+                                <div className="sticky top-[100px] z-10 py-1 theme-sticky-surface backdrop-blur-md rounded-2xl">
                                     <div className="relative">
-                                        <input type="text" placeholder="搜尋物品、分類或行李箱..." value={packingSearch} onChange={(e) => setPackingSearch(e.target.value)} className="w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm shadow-sm outline-none" />
+                                        <input type="text" placeholder="搜尋物品、分類或行李箱..." value={packingSearch} onChange={(e) => setPackingSearch(e.target.value)} className="w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-800 theme-surface border border-slate-200 dark:border-slate-700 rounded-2xl text-sm shadow-sm outline-none" />
                                         <Icon name="search" className="absolute left-3 top-3.5 text-slate-400" size={18} />
                                     </div>
                                 </div>
 
                                 {/* ⚙️ 行李箱管理中心 */}
-                                <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700">
+                                <div className="bg-white dark:bg-slate-800 theme-surface rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700">
                                     <div className="flex justify-between items-center mb-3">
-                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-blue-500">行李箱清單</span>
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest theme-accent-text">行李箱清單</span>
                                         {isAdminMode && (
                                             <button onClick={() => setEditSuitcaseItem({ id: null, name: '', code: '', color: 'blue' })} className="text-[10px] bg-blue-500 text-white px-2 py-1 rounded-lg font-bold">+ 新增行李箱</button>
                                         )}
@@ -2321,7 +2512,7 @@
                                     if (filteredIts.length === 0) return null;
 
                                     return (
-                                        <div key={cat} className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm border border-slate-100 dark:border-slate-700 mb-4">
+                                        <div key={cat} className="bg-white dark:bg-slate-800 theme-surface rounded-2xl overflow-hidden shadow-sm border border-slate-100 dark:border-slate-700 mb-4">
                                             <div className="bg-slate-50 dark:bg-slate-700/50 px-4 py-2 border-b dark:border-slate-700 flex justify-between items-center">
                                                 <span className="font-bold text-sm text-slate-800 dark:text-slate-300">{cat}</span>
                                                 {isAdminMode && (
@@ -2368,7 +2559,7 @@
                                 <div className="flex justify-between items-center flex-wrap gap-2">
                                     <div className="flex items-end gap-3">
                                         <h2 className="font-bold text-xl flex items-center gap-2 text-slate-800 dark:text-slate-200">
-                                            <Icon name="shopping-bag" className="text-pink-500" /> 必買戰利品
+                                            <Icon name="shopping-bag" className="theme-accent-text" /> 必買戰利品
                                         </h2>
                                         <span className="text-[11px] text-pink-600 dark:text-pink-400 font-bold bg-pink-100 dark:bg-pink-900/40 px-2 py-0.5 rounded-full mb-0.5 shadow-sm">
                                             已購 {purchasedShoppingCount} / {totalShoppingItems}
@@ -2387,13 +2578,13 @@
                                     {filteredShops.map((s, idx) => {
                                         const theme = shopColors[s.color] || shopColors.pink;
                                         return (
-                                            <div key={idx} id={`shop-cat-${s.cat}`} className={`bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border-l-4 ${theme.border} transition-colors`}>
+                                            <div key={idx} id={`shop-cat-${s.cat}`} className={`bg-white dark:bg-slate-800 theme-surface p-4 rounded-2xl shadow-sm border-l-4 ${theme.border} transition-colors`}>
                                                 <div className="flex justify-between items-start mb-3">
                                                     <h3 className={`font-bold ${theme.title}`}>{s.cat}</h3>
                                                     {isAdminMode && (
                                                         <button 
                                                             onClick={(e) => { e.stopPropagation(); setEditShopItem({ idx, ...s }); }}
-                                                            className="p-1.5 bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-blue-500 rounded-lg active:scale-90 transition-all"
+                                                            className="p-1.5 bg-slate-100 dark:bg-slate-700 text-slate-500 hover:theme-accent-text rounded-lg active:scale-90 transition-all"
                                                         >
                                                             <Icon name="pencil" size={14} />
                                                         </button>
@@ -2431,12 +2622,12 @@
                         {activeTab === 'docs' && (
                             <div className="space-y-4 animate-slide-up">
                                 <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 px-2 flex items-center gap-2">
-                                    <Icon name="folder-open" className="text-purple-500 dark:text-purple-400" /> 憑證與優惠券
+                                    <Icon name="folder-open" className="theme-accent-text" /> 憑證與優惠券
                                 </h2>
 
-                                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
+                                <div className="bg-white dark:bg-slate-800 theme-surface rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
-                                        <Icon name="file-text" size={18} className="text-blue-500 dark:text-blue-400" /> 預約憑證
+                                        <Icon name="file-text" size={18} className="theme-accent-text" /> 預約憑證
                                     </h3>
                                     <div className="space-y-2">
                                         {credentials.map((cat, idx) => (
@@ -2450,13 +2641,13 @@
                                             />
                                         ))}
                                         {/* 憑證新增按鈕 */}
-                                        {isAdminMode && <button onClick={() => setEditDocItem({ type: 'credentials', idx: credentials.length, cat: '新憑證分類', text: '' })} className="w-full py-3 border-2 border-dashed border-blue-200 text-blue-500 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-50 transition-all"><Icon name="plus" size={16} /> 新增分類</button>}
+                                        {isAdminMode && <button onClick={() => setEditDocItem({ type: 'credentials', idx: credentials.length, cat: '新憑證分類', text: '' })} className="w-full py-3 border-2 border-dashed border-blue-200 theme-accent-text rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-50 transition-all"><Icon name="plus" size={16} /> 新增分類</button>}
                                     </div>
                                 </div>
 
-                                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
+                                <div className="bg-white dark:bg-slate-800 theme-surface rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
-                                        <Icon name="ticket" size={18} className="text-pink-500 dark:text-pink-400" /> 購物折價券
+                                        <Icon name="ticket" size={18} className="theme-accent-text" /> 購物折價券
                                     </h3>
                                     <div className="space-y-2">
                                         {coupons.map((cat, idx) => (
@@ -2478,13 +2669,15 @@
 
                         {activeTab === 'info' && (
                             <div className="space-y-4 animate-slide-up">
-                                    <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 px-2 flex items-center gap-2">
-                                        <Icon name="info" className="text-teal-500 dark:text-teal-400" /> 重要資訊 & 筆記
-                                    </h2>
+                                    <div className="flex items-center justify-between px-2">
+                                        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                            <Icon name="info" className="theme-accent-text" /> 重要資訊 & 筆記
+                                        </h2>
+                                    </div>
                                     {/* 💡 自駕與交通提示 */}
-                                    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
+                                    <div className="bg-white dark:bg-slate-800 theme-surface rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
                                         <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
-                                            <Icon name="navigation" size={18} className="text-indigo-500 dark:text-indigo-400" /> 自駕與交通提示
+                                            <Icon name="navigation" size={18} className="theme-accent-text" /> 自駕與交通提示
                                         </h3>
                                         <ul className="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc list-inside">
                                             <li>日本為<strong className="text-red-500 dark:text-red-400">右駕靠左行駛</strong>，轉彎口訣「右大轉、左小轉」。</li>
@@ -2493,9 +2686,9 @@
                                         </ul>
                                     </div>
                                     {/* 💡 入境與緊急連絡 */}
-                                    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
+                                    <div className="bg-white dark:bg-slate-800 theme-surface rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
                                         <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
-                                            <Icon name="alert-circle" size={18} className="text-red-500 dark:text-red-400" /> 入境與緊急聯絡
+                                            <Icon name="alert-circle" size={18} className="theme-accent-text" /> 入境與緊急聯絡
                                         </h3>
                                         <div className="space-y-3 text-sm">
                                             <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-100 dark:border-red-900/50">
@@ -2510,11 +2703,11 @@
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm">
-                                                        <Icon name="users" size={16} className="text-blue-500 dark:text-blue-400" />
+                                                        <Icon name="users" size={16} className="theme-accent-text" />
                                                     </div>
                                                     <span className="font-bold text-slate-700 dark:text-slate-200 text-sm">戶口名簿 (海關查驗用)</span>
                                                 </div>
-                                                <Icon name="chevron-right" size={16} className="text-blue-300 dark:text-blue-500" />
+                                                <Icon name="chevron-right" size={16} className="theme-accent-text" />
                                             </a>
                                             <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-2">
                                                 <span className="text-slate-500 dark:text-slate-400">報警</span>
@@ -2532,19 +2725,19 @@
                                         </div>
                                     </div>
                                     {/* 💡 日本即時氣象預報 */}
-                                    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
+                                    <div className="bg-white dark:bg-slate-800 theme-surface rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
                                         <div className="flex justify-between items-center mb-4">
                                             <h3 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2 text-sm">
-                                                <Icon name="cloud-sun" size={18} className="text-amber-500 dark:text-amber-400" /> 
+                                                <Icon name="cloud-sun" size={18} className="theme-accent-text" /> 
                                                 <span>日本即時氣象預報</span>
                                             </h3>
                                         </div>
                                         <div className="space-y-4">
                                         {/* 卡片一：福岡 */}
-                                        <div className="bg-slate-50 dark:bg-slate-700/30 p-4 rounded-xl border border-slate-100 dark:border-slate-600">
+                                        <div className="theme-muted p-4 rounded-xl border">
                                             <div className="flex items-center justify-between mb-4">
                                                 <div className="flex flex-col">
-                                                    <span className="font-black text-blue-500 dark:text-blue-400 text-[10px] tracking-wider uppercase">Official Forecast</span>
+                                                    <span className="font-black theme-accent-text dark:text-blue-400 text-[10px] tracking-wider uppercase">Official Forecast</span>
                                                     <span className="text-lg font-bold text-slate-700 dark:text-slate-200">
                                                         {credentials.weatherAreaName || "福岡"}
                                                     </span>
@@ -2564,16 +2757,16 @@
                                                             }
                                                         }
                                                     }}
-                                                    className="bg-white dark:bg-slate-600 p-2 px-3 rounded-lg shadow-sm border border-slate-100 dark:border-slate-500 text-slate-500 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 hover:bg-slate-50 active:scale-95 transition-all"
+                                                    className="theme-surface p-2 px-3 rounded-lg shadow-sm border text-slate-500 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 hover:opacity-90 active:scale-95 transition-all"
                                                 >
-                                                    <Icon name="map-pin" size={12} className="text-blue-500" />
+                                                    <Icon name="map-pin" size={12} className="theme-accent-text" />
                                                     更換地點
                                                 </button>
                                             </div>
-                                            
                                             <button 
                                                 onClick={() => window.open(`https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=${credentials.weatherAreaCode || "400000"}`, '_blank')}
-                                                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 active:scale-95 transition-all"
+                                                style={{ backgroundColor: 'color-mix(in srgb, var(--accent-primary) 65%, transparent)' }}
+                                                className="w-full py-3.5 hover:opacity-90 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all"
                                             >
                                                 查看日本氣象廳詳細預報
                                             </button>
@@ -2584,10 +2777,10 @@
                                         </div>
 
                                         {/* 卡片二：豪斯登堡 (長崎) */}
-                                        <div className="bg-slate-50 dark:bg-slate-700/30 p-4 rounded-xl border border-slate-100 dark:border-slate-600">
+                                        <div className="theme-muted p-4 rounded-xl border">
                                             <div className="flex items-center justify-between mb-4">
                                                 <div className="flex flex-col">
-                                                    <span className="font-black text-blue-500 dark:text-blue-400 text-[10px] tracking-wider uppercase">Official Forecast</span>
+                                                    <span className="font-black theme-accent-text dark:text-blue-400 text-[10px] tracking-wider uppercase">Official Forecast</span>
                                                     <span className="text-lg font-bold text-slate-700 dark:text-slate-200">
                                                         {credentials.weatherAreaName2 || "豪斯登堡(長崎)"}
                                                     </span>
@@ -2607,16 +2800,16 @@
                                                             }
                                                         }
                                                     }}
-                                                    className="bg-white dark:bg-slate-600 p-2 px-3 rounded-lg shadow-sm border border-slate-100 dark:border-slate-500 text-slate-500 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 hover:bg-slate-50 active:scale-95 transition-all"
+                                                    className="theme-surface p-2 px-3 rounded-lg shadow-sm border text-slate-500 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 hover:opacity-90 active:scale-95 transition-all"
                                                 >
-                                                    <Icon name="map-pin" size={12} className="text-blue-500" />
+                                                    <Icon name="map-pin" size={12} className="theme-accent-text" />
                                                     更換地點
                                                 </button>
                                             </div>
-                                            
                                             <button 
                                                 onClick={() => window.open(`https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=${credentials.weatherAreaCode2 || "420000"}`, '_blank')}
-                                                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 active:scale-95 transition-all"
+                                                style={{ backgroundColor: 'color-mix(in srgb, var(--accent-primary) 65%, transparent)' }}
+                                                className="w-full py-3.5 hover:opacity-90 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all"
                                             >
                                                 查看日本氣象廳詳細預報
                                             </button>
@@ -2626,10 +2819,10 @@
                                             </p>
                                         </div>
                                         {/* 卡片三：阿蘇 */}
-                                        <div className="bg-slate-50 dark:bg-slate-700/30 p-4 rounded-xl border border-slate-100 dark:border-slate-600">
+                                        <div className="theme-muted p-4 rounded-xl border">
                                             <div className="flex items-center justify-between mb-4">
                                                 <div className="flex flex-col">
-                                                    <span className="font-black text-blue-500 dark:text-blue-400 text-[10px] tracking-wider uppercase">Official Forecast</span>
+                                                    <span className="font-black theme-accent-text dark:text-blue-400 text-[10px] tracking-wider uppercase">Official Forecast</span>
                                                     <span className="text-lg font-bold text-slate-700 dark:text-slate-200">
                                                         {credentials.weatherAreaName3 || "阿蘇(熊本)"}
                                                     </span>
@@ -2641,7 +2834,7 @@
                                                         if (query) {
                                                             const match = await searchJmaArea(query);
                                                             if (match) {
-                                                                setCredentials({ ...credentials, weatherAreaName3: match.name, weatherAreaCode2: match.code });
+                                                                setCredentials({ ...credentials, weatherAreaName3: match.name, weatherAreaCode3: match.code });
                                                                 setHasUnsavedChanges(true);
                                                                 showToast(`預報地點已切換至 ${match.name}`, "check-circle");
                                                             } else {
@@ -2649,16 +2842,17 @@
                                                             }
                                                         }
                                                     }}
-                                                    className="bg-white dark:bg-slate-600 p-2 px-3 rounded-lg shadow-sm border border-slate-100 dark:border-slate-500 text-slate-500 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 hover:bg-slate-50 active:scale-95 transition-all"
+                                                    className="theme-surface p-2 px-3 rounded-lg shadow-sm border text-slate-500 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 hover:opacity-90 active:scale-95 transition-all"
                                                 >
-                                                    <Icon name="map-pin" size={12} className="text-blue-500" />
+                                                    <Icon name="map-pin" size={12} className="theme-accent-text" />
                                                     更換地點
                                                 </button>
                                             </div>
-                                            
+
                                             <button 
-                                                onClick={() => window.open(`https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=${credentials.weatherAreaCode2 || "430000"}`, '_blank')}
-                                                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 active:scale-95 transition-all"
+                                                onClick={() => window.open(`https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=${credentials.weatherAreaCode3 || "430000"}`, '_blank')}
+                                                style={{ backgroundColor: 'color-mix(in srgb, var(--accent-primary) 65%, transparent)' }}
+                                                className="w-full py-3.5 hover:opacity-90 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all"
                                             >
                                                 查看日本氣象廳詳細預報
                                             </button>
@@ -2672,9 +2866,9 @@
                                     
                                     {/* 💡 退稅資訊 */}                                
                                     {/* 💡 日本免稅與退稅全攻略 (下拉式手風琴面板) */}
-                                    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 mb-4 transition-colors">
+                                    <div className="bg-white dark:bg-slate-800 theme-surface rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 mb-4 transition-colors">
                                         <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-2">
-                                            <Icon name="badge-percent" size={18} className="text-blue-500 dark:text-blue-400" /> 日本免稅與退稅全攻略
+                                            <Icon name="badge-percent" size={18} className="theme-accent-text" /> 日本免稅與退稅全攻略
                                         </h3>
                                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">依購物至 1/3 熊本機場出境時序整理，點擊展開查看重點！</p>
 
@@ -2682,16 +2876,16 @@
                                             {taxFreeGuides.map((cat) => {
                                                 const isExpanded = expandedTaxCat === cat.title;
                                                 return (
-                                                    <div key={cat.title} className="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden transition-colors">
-                                                        <button 
+                                                    <div key={cat.title} className="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden transition-colors theme-surface">
+                                                        <button
                                                             onClick={() => setExpandedTaxCat(isExpanded ? null : cat.title)}
-                                                            className={`w-full flex justify-between items-center p-4 transition-colors ${isExpanded ? 'bg-blue-50 dark:bg-blue-900/30' : 'bg-white dark:bg-slate-800'}`}
+                                                            className={`w-full flex justify-between items-center p-4 transition-colors ${isExpanded ? 'theme-muted' : 'theme-surface'}`}
                                                         >
                                                             <div className="flex items-center gap-3">
-                                                                <div className={`p-2 rounded-lg transition-colors ${isExpanded ? 'bg-white dark:bg-slate-800 text-blue-500 dark:text-blue-400 shadow-sm' : 'bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-500'}`}>
+                                                                <div className={`p-2 rounded-lg transition-colors ${isExpanded ? 'theme-surface theme-accent-text shadow-sm' : 'theme-muted text-slate-400 dark:text-slate-500'}`}>
                                                                     <Icon name={cat.icon} size={18} />
                                                                 </div>
-                                                                <span className={`font-bold text-sm text-left transition-colors ${isExpanded ? 'text-blue-600 dark:text-blue-400' : 'text-slate-600 dark:text-slate-300'}`}>{cat.title}</span>
+                                                                <span className={`font-bold text-sm text-left transition-colors ${isExpanded ? 'theme-accent-btn' : 'text-slate-600 dark:text-slate-300'}`}>{cat.title}</span>
                                                             </div>
                                                             <div className={`transition-transform duration-300 ease-in-out shrink-0 ml-2 ${isExpanded ? 'rotate-180' : 'rotate-0'}`}>
                                                                 <Icon name="chevron-down" size={16} className="text-slate-300 dark:text-slate-500" />
@@ -2702,10 +2896,10 @@
                                                             className={`grid transition-all duration-300 ease-in-out ${isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                                                         >
                                                             <div className="overflow-hidden">
-                                                                <div className="p-3 bg-white dark:bg-slate-800 space-y-2.5 transition-colors">
+                                                                <div className="p-3 bg-white dark:bg-slate-800 space-y-2.5 transition-colors theme-surface">
                                                                     {cat.tips.map((tip, i) => (
-                                                                        <div key={i} className="p-3.5 bg-slate-50/70 dark:bg-slate-700/30 rounded-xl border border-slate-100 dark:border-slate-600 transition-colors">
-                                                                            <span className="inline-block text-[10px] text-blue-600 dark:text-blue-400 bg-blue-100/70 dark:bg-blue-900/50 px-2 py-0.5 rounded font-bold mb-1.5 tracking-wide">
+                                                                        <div key={i} className="p-3.5 theme-muted rounded-xl border transition-colors">
+                                                                            <span className="inline-block text-[10px] theme-accent-btn dark:text-blue-400 bg-blue-100/70 dark:bg-blue-900/50 px-2 py-0.5 rounded font-bold mb-1.5 tracking-wide">
                                                                                 {tip.tag}
                                                                             </span>
                                                                             <p className="text-sm font-bold text-slate-800 dark:text-slate-200 leading-snug mb-1">
@@ -2726,16 +2920,16 @@
                                     </div>
                                     
                                     {/* 💡 手指日文便利卡 */}                                
-                                    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
+                                    <div className="bg-white dark:bg-slate-800 theme-surface rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-5 transition-colors">
                                         <h3 className="font-bold text-slate-800 dark:text-slate-200 mb-3 flex items-center gap-2">
-                                            <Icon name="message-circle" size={18} className="text-pink-500 dark:text-pink-400" /> 手指日文便利卡
+                                            <Icon name="message-circle" size={18} className="theme-accent-text" /> 手指日文便利卡
                                         </h3>
                                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">點選分類展開，直接指給日本工作人員看！</p>
                                         
                                         <div className="space-y-2">
                                             {jpCategories.map((cat, catIdx) => (
-                                                <div key={cat.title} className="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden transition-colors">
-                                                    <div className={`w-full flex justify-between items-center pr-3 transition-colors ${expandedJpCat === cat.title ? 'bg-pink-50 dark:bg-pink-900/30' : 'bg-white dark:bg-slate-800'}`}>
+                                                <div key={cat.title} className="border theme-surface rounded-2xl overflow-hidden transition-colors">
+                                                    <div className={`w-full flex justify-between items-center pr-3 transition-colors ${expandedJpCat === cat.title ? 'bg-pink-50 dark:bg-pink-900/30' : 'theme-surface'}`}>
                                                         <button 
                                                             onClick={() => setExpandedJpCat(expandedJpCat === cat.title ? null : cat.title)}
                                                             className="flex-1 flex justify-between items-center p-4"
@@ -2765,13 +2959,11 @@
                                                     </div>
 
                                                     {/* 💡 魔法 2：拔除 && 條件式渲染，改用 Grid 動態高度 0fr -> 1fr 實現滑順推開 */}
-                                                    <div 
-                                                        className={`grid transition-all duration-300 ease-in-out ${expandedJpCat === cat.title ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
-                                                    >
+                                                    <div className={`grid transition-all duration-300 ease-in-out ${expandedJpCat === cat.title ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                                                         <div className="overflow-hidden">
-                                                            <div className="p-3 bg-white dark:bg-slate-800 space-y-3 transition-colors">
+                                                            <div className="p-3 theme-surface space-y-3 transition-colors">
                                                                 {cat.phrases.map((phrase, i) => (
-                                                                    <div key={i} className="relative p-4 bg-slate-50/50 dark:bg-slate-700/30 rounded-xl border border-slate-100 dark:border-slate-600 transition-colors pr-16">
+                                                                    <div key={i} className="relative p-4 theme-muted rounded-xl border transition-colors pr-16">
                                                                         <p className="text-[10px] text-pink-500 dark:text-pink-400 font-bold mb-1.5 uppercase tracking-wider">{phrase.tw}</p>
                                                                         <p className="text-xl font-black text-slate-800 dark:text-slate-200 leading-tight">{phrase.jp}</p>
                                                                         <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-2 font-medium">{phrase.furigana}</p>
@@ -2881,13 +3073,13 @@
                     </main>
 
                     {/* Tab Bar */}
-                    <nav className="fixed bottom-0 left-0 w-full bg-white dark:bg-slate-900 border-t dark:border-slate-800 p-2 flex justify-around items-center shadow-[0_-5px_15px_rgba(0,0,0,0.05)] pb-safe z-30 transition-colors">
+                    <nav className="fixed bottom-0 left-0 w-full bg-white dark:bg-slate-900 theme-surface border-t dark:border-slate-800 p-2 flex justify-around items-center shadow-[0_-5px_15px_rgba(0,0,0,0.05)] pb-safe z-30 transition-colors">
                         
                         {/* 底部專用的隱藏滑動方塊 👇 */}
-                        <div 
-                            className="absolute left-0 top-0 bg-blue-50 dark:bg-blue-900/40 rounded-2xl transition-all duration-300 ease-out z-0"
-                            style={{ 
-                                transform: `translate(${navSliderStyle.left}px, ${navSliderStyle.top}px)`, 
+                        <div
+                            className="absolute left-0 top-0 theme-nav-slider rounded-2xl transition-all duration-300 ease-out z-0"
+                            style={{
+                                transform: `translate(${navSliderStyle.left}px, ${navSliderStyle.top}px)`,
                                 width: `${navSliderStyle.width}px`,
                                 height: `${navSliderStyle.height}px`,
                                 opacity: navSliderStyle.opacity
@@ -2915,7 +3107,7 @@
                                 }}
                                 className={`relative z-10 flex flex-col items-center py-2 px-4 rounded-2xl transition-all duration-300 active:scale-90 ${
                                     activeTab === tab.id 
-                                    ? 'text-blue-600 dark:text-blue-400 scale-105' 
+                                    ? 'nav-active-themed scale-105'
                                     : 'text-slate-400 dark:text-slate-500 hover:text-slate-500'
                                 }`}
                             >
@@ -2928,9 +3120,9 @@
                     {/* 🏆 九州成就徽章牆 Modal */}
                     {showAchievements && (
                         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-5 animate-fade-in" onClick={() => setShowAchievements(false)}>
-                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+                            <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
                                 {/* 標題列 */}
-                                <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center bg-gradient-to-r from-amber-50 to-orange-50 dark:from-slate-800 dark:to-slate-800">
+                                <div className="p-4 border-b theme-surface flex justify-between items-center">
                                     <div className="flex items-center gap-2">
                                         <span className="text-xl">🏆</span>
                                         <h3 className="font-black text-slate-800 dark:text-slate-100">九州制霸成就牆</h3>
@@ -2942,7 +3134,7 @@
 
                                 <div className="p-5 overflow-y-auto space-y-4">
                                     {/* 總進度條 */}
-                                    <div className="bg-slate-50 dark:bg-slate-700/40 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700">
+                                    <div className="bg-slate-50 dark:bg-slate-700/40 theme-muted p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700">
                                         <div className="flex justify-between items-center mb-2">
                                             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">目前集章進度</span>
                                             <span className="text-sm font-black text-amber-500">
@@ -2958,7 +3150,7 @@
                                     </div>
 
                                     {/* 狀態篩選列 */}
-                                    <div className="flex gap-1.5 bg-slate-100 dark:bg-slate-900/60 p-1 rounded-xl">
+                                    <div className="flex gap-1.5 theme-muted p-1 rounded-xl">
                                         {[
                                             { id: 'all', label: `全部 (${achievementsList.length})` },
                                             { id: 'unlocked', label: `已解鎖 (${unlockedCount})` },
@@ -3023,7 +3215,7 @@
                                     </div>
 
                                     {/* 點擊徽章後的詳細說明卡 */}
-                                    <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-slate-700/40 border border-blue-100 dark:border-slate-600 text-xs">
+                                    <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-slate-700/40 theme-muted border border-blue-100 dark:border-slate-600 text-xs">
                                         {selectedBadge ? (
                                             <div>
                                                 <div className="flex items-center justify-between mb-1">
@@ -3053,7 +3245,7 @@
                     {/* Shopping Modal */}
                     {editingItem && (
                         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-fade-in" onClick={() => setEditingItem(null)}>
-                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-xs overflow-hidden shadow-2xl transition-colors animate-pop-in" onClick={e => e.stopPropagation()}>
+                            <div className="theme-surface rounded-3xl w-full max-w-xs overflow-hidden shadow-2xl transition-colors animate-pop-in" onClick={e => e.stopPropagation()}>
                                 <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200">{editingItem.name}</h3>
                                     <button className="text-slate-500 dark:text-slate-400" onClick={() => setEditingItem(null)}><Icon name="x" size={20} /></button>
@@ -3108,20 +3300,23 @@
                     {/* 大字報 Modal */}
                     {flashcardText && (
                         <div 
-                            className="fixed inset-0 bg-white dark:bg-slate-900 z-[100] flex flex-col items-center justify-center p-8 animate-pop-in duration-200 cursor-pointer" 
+                            className="fixed inset-0 theme-surface z-[100] flex flex-col items-center justify-center p-8 animate-pop-in duration-200 cursor-pointer" 
                             onClick={() => setFlashcardText(null)}
                         >
-                            <button className="absolute top-8 right-8 text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400 transition-colors">
+                            <button className="absolute top-8 right-8 theme-accent-text opacity-70 hover:opacity-100 transition-opacity">
                                 <Icon name="x" size={32} />
                             </button>
-                            
+
                             <div className="text-center w-full max-w-md">
-                                <p className="text-5xl font-black text-slate-900 dark:text-white leading-snug tracking-wide break-words whitespace-pre-line">
+                                <p
+                                    style={{ color: 'var(--text-primary)' }}
+                                    className="text-5xl font-black leading-snug tracking-wide break-words whitespace-pre-line"
+                                >
                                     {flashcardText}
                                 </p>
                             </div>
-                            
-                            <div className="absolute bottom-10 flex items-center gap-2 text-slate-400 dark:text-slate-500 font-bold text-sm bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 px-5 py-2.5 rounded-full shadow-sm">
+
+                            <div className="absolute bottom-10 flex items-center gap-2 theme-muted border text-sm font-bold px-5 py-2.5 rounded-full shadow-sm" style={{ color: 'var(--text-secondary)' }}>
                                 <Icon name="mouse-pointer-click" size={16} /> 點擊畫面任意處關閉
                             </div>
                         </div>
@@ -3131,7 +3326,7 @@
                     {/* 💡 行程編輯 Modal */}
                     {editItineraryItem && (
                         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6 animate-fade-in" onClick={() => setEditItineraryItem(null)}>
-                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+                            <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
                                 <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200">✏️ 編輯行程</h3>
                                     <button className="text-slate-500 hover:text-slate-700" onClick={() => setEditItineraryItem(null)}><Icon name="x" size={20} /></button>
@@ -3173,13 +3368,13 @@
                                     <div>
                                         <label className="text-xs font-bold text-slate-500 mb-1 flex justify-between items-center">
                                             <span>圖示代碼 (支援下拉與自訂)</span>
-                                            <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:text-blue-600 underline text-[10px] flex items-center gap-1">
+                                            <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" className="theme-accent-text hover:text-blue-600 underline text-[10px] flex items-center gap-1">
                                                 <Icon name="external-link" size={10} /> 尋找更多圖示
                                             </a>
                                         </label>
                                         <div className="flex items-center gap-2">
                                             {/* 💡 即時預覽圖示區塊 */}
-                                            <div className="w-11 h-11 shrink-0 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-blue-500 dark:text-blue-400 shadow-inner">
+                                            <div className="w-11 h-11 shrink-0 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center theme-accent-text dark:text-blue-400 shadow-inner">
                                                 <Icon name={editItineraryItem.item.type || 'map-pin'} size={20} />
                                             </div>
                                             {/* 💡 datalist 組合框，支援下拉挑選與自由輸入 */}
@@ -3247,7 +3442,7 @@
                     {/* 💡 行李編輯 Modal */}
                     {editPackingItem && (
                         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6 animate-fade-in" onClick={() => setEditPackingItem(null)}>
-                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
+                            <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
                                 <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200">✏️ 編輯行李清單</h3>
                                     <button className="text-slate-500 hover:text-slate-700" onClick={() => setEditPackingItem(null)}><Icon name="x" size={20} /></button>
@@ -3291,7 +3486,7 @@
                     {/* 💡 新增：行李箱管理 Modal */}
                     {editSuitcaseItem && (
                         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] flex items-center justify-center p-6 animate-fade-in" onClick={() => setEditSuitcaseItem(null)}>
-                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
+                            <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
                                 <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200">{editSuitcaseItem.id ? '✏️ 編輯行李箱' : '🧳 新增行李箱'}</h3>
                                     <button className="text-slate-500 hover:text-slate-700" onClick={() => setEditSuitcaseItem(null)}><Icon name="x" size={20} /></button>
@@ -3336,7 +3531,7 @@
                     {/* 💡 必買編輯 Modal */}
                     {editShopItem && (
                         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6 animate-fade-in" onClick={() => setEditShopItem(null)}>
-                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
+                            <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
                                 <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200">✏️ 編輯商店與清單</h3>
                                     <button className="text-slate-500 hover:text-slate-700" onClick={() => setEditShopItem(null)}><Icon name="x" size={20} /></button>
@@ -3370,7 +3565,7 @@
                     {/* 💡 憑證/優惠券編輯 Modal */}
                     {editDocItem && (
                         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6 animate-fade-in" onClick={() => setEditDocItem(null)}>
-                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
+                            <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
                                 <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200">✏️ 編輯連結</h3>
                                     <button className="text-slate-500 hover:text-slate-700" onClick={() => setEditDocItem(null)}><Icon name="x" size={20} /></button>
@@ -3379,13 +3574,13 @@
                                     <div>
                                         <label className="text-xs font-bold text-slate-500 mb-1 flex justify-between items-center">
                                             <span>分類圖示與名稱</span>
-                                            <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:text-blue-600 underline text-[10px] flex items-center gap-1">
+                                            <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" className="theme-accent-text hover:text-blue-600 underline text-[10px] flex items-center gap-1">
                                                 <Icon name="external-link" size={10} /> 尋找更多圖示
                                             </a>
                                         </label>
                                         <div className="flex items-center gap-2">
                                             {/* 💡 即時預覽圖示 */}
-                                            <div className="w-11 h-11 shrink-0 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-blue-500 dark:text-blue-400 shadow-inner">
+                                            <div className="w-11 h-11 shrink-0 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center theme-accent-text dark:text-blue-400 shadow-inner">
                                                 <Icon name={editDocItem.icon || 'file-text'} size={20} />
                                             </div>
                                             {/* 💡 Icon 代碼輸入 (綁定 icon-options) */}
@@ -3408,7 +3603,7 @@
                                     </div>
                                     <div>
                                         <label className="text-xs font-bold text-slate-500 mb-2 block">連結列表 (格式：標題名稱,網址)</label>
-                                        <div className="text-[10px] text-blue-500 dark:text-blue-400 mb-2 leading-relaxed bg-blue-50 dark:bg-blue-900/30 p-2 rounded-lg shadow-sm border border-blue-100 dark:border-blue-800/50">
+                                        <div className="text-[10px] theme-accent-text dark:text-blue-400 mb-2 leading-relaxed bg-blue-50 dark:bg-blue-900/30 p-2 rounded-lg shadow-sm border border-blue-100 dark:border-blue-800/50">
                                             ⚠️ 請確保每行都是「名稱」與「網址」，中間以一個半形逗號「<strong className="text-blue-700 dark:text-blue-300">,</strong>」隔開。
                                         </div>
                                         <textarea rows="5" value={editDocItem.text} onChange={e => setEditDocItem({...editDocItem, text: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-800 dark:text-white leading-relaxed font-mono whitespace-pre" placeholder="電子機票,https://drive.google.com/..." />
@@ -3425,7 +3620,7 @@
                     {/* 💡 自動翻譯日文便利卡 Modal */}
                     {editJpItem && (
                         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6 animate-fade-in" onClick={() => !isTranslating && setEditJpItem(null)}>
-                            <div className="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
+                            <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col" onClick={e => e.stopPropagation()}>
                                 <div className="p-4 border-b dark:border-slate-700 flex justify-between items-center">
                                     <h3 className="font-bold text-slate-800 dark:text-slate-200">✏️ 編輯 {editJpItem.title} 句子</h3>
                                     {!isTranslating && <button className="text-slate-500 hover:text-slate-700" onClick={() => setEditJpItem(null)}><Icon name="x" size={20} /></button>}
