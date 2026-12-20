@@ -493,11 +493,49 @@
             };
 
             // 行程分頁: 快速跳轉住宿/下一站
+            const [highlightedItineraryKey, setHighlightedItineraryKey] = useState(null);
+            const highlightTimerRef = useRef(null);
+            const [collapseDone, setCollapseDone] = useState(false);
+            const [expandedDoneGroups, setExpandedDoneGroups] = useState({});
+
+            useEffect(() => {
+                // 切換天數時，自動重置為展開狀態並清除高亮
+                setCollapseDone(false);
+                setExpandedDoneGroups({});
+                setHighlightedItineraryKey(null);
+            }, [activeDay]);
+
+            useEffect(() => {
+                return () => {
+                    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+                };
+            }, []);
+
+            const toggleCollapseDone = () => {
+                const items = itinerary[activeDay]?.items || [];
+                const doneCount = items.filter((_, idx) => doneItinerary[`${activeDay}-${idx}`]).length;
+                if (!collapseDone && doneCount === 0) {
+                    showToast('今日尚無已完成行程', 'info');
+                    return;
+                }
+                const next = !collapseDone;
+                setCollapseDone(next);
+                setExpandedDoneGroups({});
+                if (navigator.vibrate) navigator.vibrate(20);
+                showToast(next ? `已摺疊 ${doneCount} 項已完成行程` : '已展開全部行程', next ? 'eye-off' : 'eye');
+            };
+
             const scrollToItineraryIdx = (day, idx, labelPrefix = '') => {
-                const el = document.getElementById(`itinerary-item-${day}-${idx}`);
+                const key = `${day}-${idx}`;
+                const el = document.getElementById(`itinerary-item-${key}`);
                 const title = itinerary[day]?.items?.[idx]?.title || '';
                 if (el) {
                     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+                    setHighlightedItineraryKey(key);
+                    highlightTimerRef.current = setTimeout(() => {
+                        setHighlightedItineraryKey(prev => (prev === key ? null : prev));
+                    }, 1500);
                     if (navigator.vibrate) navigator.vibrate(20);
                     showToast(`${labelPrefix}${title}`, 'navigation');
                 }
@@ -1161,8 +1199,8 @@
                 1: { date: "12/26 (六)", title: "會師博多，消夜看體力🍜", items: [
                     { type: 'house', time: "11:00", title: "溫暖的家", desc: "🐤 早餐可以吃飽一點，中餐預計2點\n⚠️ 最晚1100出發，提早3hr抵達機場吃中餐", mapQuery: "老爺胡卡山莊 600嘉義市東區大雅路一段288巷" },
                     { type: 'plane-takeoff', time: "12:30", title: "高雄小港機場(KHH)", desc: "🚗 約1h30m\n🅿️ 大程國際停車場\n💴 3F大廳東側台灣銀行領日幣6w", mapQuery: "大程國際停車場" },
-                    { type: 'ticket-check', time: "機票", title: "航班 BR120", desc: "✈️ BR120 高雄→福岡，飛行時長2h25m\n⚠️ 點選icon查看電子機票", externalUrl: "https://drive.google.com/drive/folders/1edAxOOzrnVQSbC2kkVAHbxgp7y4v1NQB?usp=sharing" },
-                    { type: 'utensils', time: "午餐", title: "南苑貴賓室", desc: "📍出境大廳3F\n💳 玉山無限卡\n🤤 推薦: 現做牛肉麵\n🐤 預計2點左右吃中餐，晚餐會比較晚吃", mapQuery: "南苑國際商務中心 Southern Premium Lounge(南苑貴賓室)" },
+                    { type: 'ticket-check', time: "機票", title: "航班 BR120", desc: "✈️ BR120 高雄1530→福岡1855，飛行時長2h25m\n⚠️ 點選icon查看電子機票", externalUrl: "https://drive.google.com/drive/folders/1edAxOOzrnVQSbC2kkVAHbxgp7y4v1NQB?usp=sharing" },
+                    { type: 'utensils', time: "午餐", title: "南苑貴賓室", desc: "📍出境大廳3F\n💳 玉山無限卡\n🤤 推薦: 現做牛肉麵\n🐤 預計2點左右吃中餐，晚餐會比較晚吃\n⚠️ 點選icon進入U.First登入畫面(密碼生日)", externalUrl: "https://eticket.canlead.com.tw/LOUNGE/add_card.aspx" },
                     { type: 'plane-landing', time: "15:30 - 18:55", title: "福岡機場(FUK)", desc: "", mapQuery: "福岡機場" },
                     { type: 'car', time: "19:30 - 19:50", title: "計程車", desc: "🚕 1F入境大廳外1~4號月台", mapQuery: "国際線2-4番タクシー乗り場" },
                     { type: 'bed', time: "住宿", title: "LIVEIL HAKATAEKIMAE", desc: "🚕 約15min\n🔥 冰箱、微波爐、電磁爐(需插電源，按左下角解鎖按鈕3秒)、洗衣機\n🐤 一個人幫瓜洗澡、一個人去賣場快速買", mapQuery: "LIVEIL HAKATAEKIMAE", mapCode: "132 905 89*72\n 〒812-0011 福岡県福岡市博多区博多駅前4丁目31-11" },
@@ -1272,7 +1310,7 @@
                     { type: 'fuel', time: "09:45", title: "apollostation加油站", desc: "🚗 約5min\n⚠️ 還車前務必加滿油(跳停即可)，保留收據!", mapQuery: "apollostation 西原SS／TOKOアクロモビリティ（株）", mapCode: "480 570 891*31" },
                     { type: 'car', time: "09:30~10:30", title: "ORIX熊本機場益城店", desc: "🚗 約3min", mapQuery: "オリックスレンタカー 熊本空港益城店", mapCode: "29 599 782*85" },
                     { type: 'plane-takeoff', time: "10:30", title: "熊本機場(KMJ)", desc: "1030~1050 航站4F展望台可以看飛機、弘推行李去1F Customs kiosk退稅\n 1100~1130 華航開櫃辦理托運、過安檢、出境", mapQuery: "熊本空港（阿蘇くまもと空港）" },
-                    { type: 'ticket-check', time: "機票", title: "航班 CI199", desc: "✈️ CI199 熊本→高雄，飛行時長2h50m\n⚠️ 點選icon查看電子機票", externalUrl: "https://drive.google.com/drive/folders/1edAxOOzrnVQSbC2kkVAHbxgp7y4v1NQB?usp=sharing" },
+                    { type: 'ticket-check', time: "機票", title: "航班 CI199", desc: "✈️ CI199 熊本1325→高雄1510，飛行時長2h50m\n⚠️ 點選icon查看電子機票", externalUrl: "https://drive.google.com/drive/folders/1edAxOOzrnVQSbC2kkVAHbxgp7y4v1NQB?usp=sharing" },
                     { type: 'utensils', time: "午餐", title: "出境後3F商店街", desc: "🎁 掃貨辦手禮...\n🤤 推薦: あか牛食堂よかよか(赤牛丼)\n🐤 3F有免費的室內兒童遊戲空間" },
                     { type: 'plane-landing', time: "13:25 - 15:15", title: "高雄小港機場(KHH)", desc: "", mapQuery: "高雄小港機場" },
                     { type: 'circle-letter-p', time: "停車場", title: "大程國際停車場", desc: "💳 中信Line卡", mapQuery: "大程國際停車場" },
@@ -2072,7 +2110,7 @@
                             {/* 左側：標題與倒數標籤 */}
                             <div className="flex flex-col justify-between">
                                 <h1 className="text-xl font-black [text-shadow:_0_2px_4px_rgb(0_0_0_/_50%)]">
-                                    2026 九州自駕遊♨️
+                                    2026 九州自駕♨️
                                 </h1>
                                 {/* 💡 加入 mt-2.5 讓標籤稍微往下，與右邊的問候語水平對齊 */}
                                 <div className="flex items-center gap-2 mt-2.5">
@@ -2431,103 +2469,193 @@
                                         </button>
                                     </div>
                                     <div className="space-y-6">
-                                        {itinerary[activeDay].items.map((it, idx) => {
-                                            // 檢查這個行程是否已經打卡
-                                            const isDone = doneItinerary[`${activeDay}-${idx}`];
-                                            const isLive = checkIsLive(it, idx, itinerary[activeDay].items, itinerary[activeDay].date);
-                                            
-                                            return (
-                                                <div key={`${activeDay}-${idx}`} id={`itinerary-item-${activeDay}-${idx}`} className="flex gap-4 items-start transition-all duration-500 animate-slide-up" style={{ animationFillMode: 'both', animationDelay: `${idx * 80}ms` }}>
-                                                    {/* 💡 外層加上 relative 讓光圈定位 */}
-                                                    <div className="relative">
-                                                        <button 
-                                                            onClick={(e) => {
-                                                                e.preventDefault();
-                                                                if (!isDone) {
-                                                                    toggleItineraryDone(activeDay, idx);
-                                                                    if (it.jumpToShop) {
-                                                                        setStarFilter('all'); // 確保星等篩選為全部，避免該分類被隱藏
-                                                                        setTargetShopCat(it.jumpToShop);
-                                                                        setActiveTab('shopping');
+                                        {(() => {
+                                            const todayItems = itinerary[activeDay].items;
+                                            const shouldCollapse = collapseDone && !isAdminMode;
+
+                                            // 將連續的已完成項目分組，未完成項目則維持獨立一筆
+                                            const blocks = [];
+                                            todayItems.forEach((it, idx) => {
+                                                const isDone = Boolean(doneItinerary[`${activeDay}-${idx}`]);
+                                                if (shouldCollapse && isDone) {
+                                                    const lastBlock = blocks[blocks.length - 1];
+                                                    if (lastBlock && lastBlock.type === 'done-group') {
+                                                        lastBlock.items.push({ it, idx });
+                                                    } else {
+                                                        blocks.push({ type: 'done-group', startIdx: idx, items: [{ it, idx }] });
+                                                    }
+                                                } else {
+                                                    blocks.push({ type: 'item', it, idx });
+                                                }
+                                            });
+
+                                            const renderItineraryRow = (it, idx) => {
+                                                const isDone = doneItinerary[`${activeDay}-${idx}`];
+                                                const isLive = checkIsLive(it, idx, todayItems, itinerary[activeDay].date);
+                                                const isHighlighted = highlightedItineraryKey === `${activeDay}-${idx}`;
+
+                                                return (
+                                                    <div
+                                                        key={`${activeDay}-${idx}`}
+                                                        id={`itinerary-item-${activeDay}-${idx}`}
+                                                        className={`flex gap-4 items-start rounded-2xl p-2 -mx-2 border transition-all duration-500 animate-slide-up ${
+                                                            isHighlighted ? 'shadow-sm' : 'border-transparent'
+                                                        }`}
+                                                        style={{
+                                                            animationFillMode: 'both',
+                                                            animationDelay: `${idx * 80}ms`,
+                                                            ...(isHighlighted ? {
+                                                                backgroundColor: 'color-mix(in srgb, var(--accent-soft) 72%, transparent)',
+                                                                borderColor: 'color-mix(in srgb, var(--accent-primary) 42%, transparent)',
+                                                                boxShadow: '0 0 0 3px color-mix(in srgb, var(--accent-primary) 14%, transparent)'
+                                                            } : {})
+                                                        }}
+                                                    >
+                                                        <div className="relative">
+                                                            <button 
+                                                                onClick={(e) => {
+                                                                    e.preventDefault();
+                                                                    if (!isDone) {
+                                                                        toggleItineraryDone(activeDay, idx);
+                                                                        if (it.jumpToShop) {
+                                                                            setStarFilter('all');
+                                                                            setTargetShopCat(it.jumpToShop);
+                                                                            setActiveTab('shopping');
+                                                                        } else {
+                                                                            const url = it.externalUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.mapQuery || it.title)}`;
+                                                                            window.open(url, '_blank', 'noopener,noreferrer');
+                                                                        }
                                                                     } else {
-                                                                        const url = it.externalUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.mapQuery || it.title)}`;
-                                                                        window.open(url, '_blank', 'noopener,noreferrer');
+                                                                        toggleItineraryDone(activeDay, idx);
                                                                     }
-                                                                } else {
-                                                                    toggleItineraryDone(activeDay, idx);
-                                                                }
-                                                            }}
-                                                            style={{ transform: isDone ? 'rotateY(360deg)' : 'rotateY(0deg)' }}
-                                                            className={`w-10 h-10 shrink-0 rounded-full border shadow-sm flex items-center justify-center active:scale-90
-                                                                transition-all duration-500 relative z-10
-                                                                ${isDone
-                                                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-500 dark:bg-emerald-900/30 dark:border-emerald-800/50 dark:text-emerald-400'
-                                                                    : isLive
-                                                                        ? 'bg-red-50 border-red-300 text-red-600 dark:bg-red-900/50 dark:border-red-600 dark:text-red-400'
-                                                                        : 'theme-accent-btn hover:opacity-90'
-                                                                }`}
-                                                        >
-                                                            <div className={`flex items-center justify-center transition-transform duration-500 ${isDone ? 'scale-110' : 'scale-100'}`}>
-                                                                <Icon name={isDone ? "check" : it.type} size={20} />
-                                                            </div>
-                                                        </button>
-                                                        
-                                                        {/* 👇 Live 光圈特效 👇 */}
-                                                        {isLive && !isDone && (
-                                                            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 z-20">
-                                                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                                                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-500 border-2 border-white dark:border-slate-800"></span>
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    
-                                                    <div className="flex-1">
-                                                        <div className="flex justify-between items-start w-full">
-                                                            <div className="flex items-center gap-2 flex-wrap pr-2">
-                                                                {/* 💡 時間標籤：完成時跟著變成綠色 */}
-                                                                <span className={`text-xs font-bold px-1.5 py-0.5 rounded transition-colors ${
-                                                                    isDone 
-                                                                    ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' 
-                                                                    : 'text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700'
-                                                                }`}>
-                                                                    {it.time}
+                                                                }}
+                                                                style={{ transform: isDone ? 'rotateY(360deg)' : 'rotateY(0deg)' }}
+                                                                className={`w-10 h-10 shrink-0 rounded-full border shadow-sm flex items-center justify-center active:scale-90
+                                                                    transition-all duration-500 relative z-10
+                                                                    ${isDone
+                                                                        ? 'bg-emerald-50 border-emerald-200 text-emerald-500 dark:bg-emerald-900/30 dark:border-emerald-800/50 dark:text-emerald-400'
+                                                                        : isLive
+                                                                            ? 'bg-red-50 border-red-300 text-red-600 dark:bg-red-900/50 dark:border-red-600 dark:text-red-400'
+                                                                            : 'theme-accent-btn hover:opacity-90'
+                                                                    }`}
+                                                            >
+                                                                <div className={`flex items-center justify-center transition-transform duration-500 ${isDone ? 'scale-110' : 'scale-100'}`}>
+                                                                    <Icon name={isDone ? "check" : it.type} size={20} />
+                                                                </div>
+                                                            </button>
+                                                            {isLive && !isDone && (
+                                                                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 z-20">
+                                                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                                                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-500 border-2 border-white dark:border-slate-800"></span>
                                                                 </span>
-                                                                {/* 💡 標題：永遠保持原本顏色 */}
-                                                                <h3 className="font-bold text-slate-800 dark:text-slate-200">{it.title}</h3>
+                                                            )}
+                                                        </div>
+                                                        <div className="flex-1">
+                                                            <div className="flex justify-between items-start w-full">
+                                                                <div className="flex items-center gap-2 flex-wrap pr-2">
+                                                                    <span className={`text-xs font-bold px-1.5 py-0.5 rounded transition-colors ${
+                                                                        isDone 
+                                                                        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' 
+                                                                        : 'text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700'
+                                                                    }`}>
+                                                                        {it.time}
+                                                                    </span>
+                                                                    <h3 className="font-bold text-slate-800 dark:text-slate-200">{it.title}</h3>
+                                                                </div>
+                                                                {isAdminMode && (
+                                                                    <div className="shrink-0 flex items-center gap-1 bg-slate-100 dark:bg-slate-700/50 p-1 rounded-lg">
+                                                                        <button onClick={(e) => { e.stopPropagation(); moveItineraryItem(activeDay, idx, -1); }} disabled={idx === 0} className="p-1 text-slate-400 hover:theme-accent-text disabled:opacity-20"><Icon name="arrow-up" size={14} /></button>
+                                                                        <button onClick={(e) => { e.stopPropagation(); moveItineraryItem(activeDay, idx, 1); }} disabled={idx === todayItems.length - 1} className="p-1 text-slate-400 hover:theme-accent-text disabled:opacity-20"><Icon name="arrow-down" size={14} /></button>
+                                                                        <button onClick={(e) => { e.stopPropagation(); setEditItineraryItem({ day: activeDay, idx, item: { ...it } }); }} className="p-1 text-slate-500 hover:theme-accent-text"><Icon name="pencil" size={14} /></button>
+                                                                    </div>
+                                                                )}
                                                             </div>
-                                                            
-                                                            {/* 💡 上帝模式：顯示編輯按鈕 */}
-                                                            {isAdminMode && (
-                                                                <div className="shrink-0 flex items-center gap-1 bg-slate-100 dark:bg-slate-700/50 p-1 rounded-lg">
-                                                                    <button onClick={(e) => { e.stopPropagation(); moveItineraryItem(activeDay, idx, -1); }} disabled={idx === 0} className="p-1 text-slate-400 hover:theme-accent-text disabled:opacity-20"><Icon name="arrow-up" size={14} /></button>
-                                                                    <button onClick={(e) => { e.stopPropagation(); moveItineraryItem(activeDay, idx, 1); }} disabled={idx === itinerary[activeDay].items.length - 1} className="p-1 text-slate-400 hover:theme-accent-text disabled:opacity-20"><Icon name="arrow-down" size={14} /></button>
-                                                                    <button onClick={(e) => { e.stopPropagation(); setEditItineraryItem({ day: activeDay, idx, item: { ...it } }); }} className="p-1 text-slate-500 hover:theme-accent-text"><Icon name="pencil" size={14} /></button>
+                                                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                                                                {it.desc.split('\n').map((line, i) => <div key={i}>{line}</div>)}
+                                                            </div>
+                                                            {showMapCode && it.mapCode && (
+                                                                <div 
+                                                                    onClick={(e) => { e.stopPropagation(); setFlashcardText(it.mapCode); }}
+                                                                    className="mt-1.5 inline-flex items-center gap-1.5 animate-in fade-in bg-slate-50 dark:bg-slate-700/30 px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-600 active:scale-95 cursor-pointer transition-colors"
+                                                                >
+                                                                    <span className="text-[8px] font-black theme-accent-text tracking-widest bg-blue-100 dark:bg-blue-900/50 px-1 rounded-sm">
+                                                                        MapCode
+                                                                    </span>
+                                                                    <span className="text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200 tracking-widest">
+                                                                        {it.mapCode}
+                                                                    </span>
+                                                                    <Icon name="maximize" size={10} className="text-slate-400 opacity-70" />
                                                                 </div>
                                                             )}
                                                         </div>
-                                                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                                                            {it.desc.split('\n').map((line, i) => <div key={i}>{line}</div>)}
-                                                        </div>
-                                                        
-                                                        {/* MapCode 顯示區塊 */}
-                                                        {showMapCode && it.mapCode && (
-                                                            <div 
-                                                                onClick={(e) => { e.stopPropagation(); setFlashcardText(it.mapCode); }}
-                                                                className="mt-1.5 inline-flex items-center gap-1.5 animate-in fade-in bg-slate-50 dark:bg-slate-700/30 px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-600 active:scale-95 cursor-pointer transition-colors"
-                                                            >
-                                                                <span className="text-[8px] font-black theme-accent-text dark:text-blue-400 tracking-widest bg-blue-100 dark:bg-blue-900/50 px-1 rounded-sm">
-                                                                    MapCode
-                                                                </span>
-                                                                <span className="text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200 tracking-widest">
-                                                                    {it.mapCode}
-                                                                </span>
-                                                                <Icon name="maximize" size={10} className="text-slate-400 opacity-70" />
+                                                    </div>
+                                                );
+                                            };
+
+                                            return blocks.map(block => {
+                                                if (block.type === 'item') {
+                                                    return renderItineraryRow(block.it, block.idx);
+                                                }
+                                                const groupKey = `${activeDay}-${block.startIdx}`;
+                                                const isGroupExpanded = Boolean(expandedDoneGroups[groupKey]);
+                                                const times = block.items.map(x => x.it.time).filter(Boolean);
+                                                const timeRange = times.length > 1 ? `${times[0]} ~ ${times[times.length - 1]}` : (times[0] || '');
+                                                const compactLabels = block.items.map(x =>
+                                                    x.it.title
+                                                        .replace(/\(.*?\)/g, '')
+                                                        .replace(/^航班\s*/, '')
+                                                        .trim()
+                                                );
+
+                                                return (
+                                                    <div key={`done-group-${groupKey}`} className="space-y-3">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setExpandedDoneGroups(prev => ({ ...prev, [groupKey]: !prev[groupKey] }))}
+                                                            className="w-full px-3.5 py-2.5 rounded-2xl theme-muted border border-dashed border-emerald-400/50 dark:border-emerald-600/50 flex flex-col gap-2 text-left active:scale-[0.99] transition-all"
+                                                        >
+                                                            <div className="w-full flex items-center justify-between gap-2">
+                                                                <div className="flex items-center gap-2 min-w-0">
+                                                                    <span className="w-5 h-5 shrink-0 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                                                        <Icon name="check" size={12} />
+                                                                    </span>
+                                                                    <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                                                                        已折疊 {block.items.length} 項完成
+                                                                    </span>
+                                                                </div>
+                                                                <div className="flex items-center gap-1.5 shrink-0">
+                                                                    {timeRange && (
+                                                                        <span className="text-[10px] font-mono text-slate-400 dark:text-slate-400">
+                                                                            {timeRange}
+                                                                        </span>
+                                                                    )}
+                                                                    <Icon
+                                                                        name={isGroupExpanded ? "chevron-up" : "chevron-down"}
+                                                                        size={15}
+                                                                        className="text-slate-400"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex flex-wrap gap-1.5 pl-7">
+                                                                {compactLabels.map((label, i) => (
+                                                                    <span
+                                                                        key={i}
+                                                                        className="text-[10px] px-2 py-0.5 rounded-md bg-white/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70"
+                                                                    >
+                                                                        {label}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                        </button>
+                                                        {isGroupExpanded && (
+                                                            <div className="space-y-5 pl-2 border-l-2 border-emerald-400/30">
+                                                                {block.items.map(x => renderItineraryRow(x.it, x.idx))}
                                                             </div>
                                                         )}
                                                     </div>
-                                                </div>
-                                            );
-                                        })}
+                                                );
+                                            });
+                                        })()}
                                         {/* 新增行程按鈕 */}
                                         {isAdminMode && (
                                             <button 
@@ -3875,22 +4003,34 @@
                     
                     {/* 📍 行程快速跳轉：左下角懸浮小膠囊（僅行程分頁顯示，避開右下角發布更新按鈕） */}
                     {activeTab === 'itinerary' && (
-                        <div className="fixed bottom-24 left-4 z-[80] flex items-center gap-2 animate-fade-in">
+                        <div className="fixed bottom-24 right-4 z-[80] flex flex-col items-center gap-2 animate-fade-in">
                             <button
                                 type="button"
-                                onClick={jumpToNextItinerary}
-                                className="w-8 h-8 rounded-full theme-accent-btn backdrop-blur-md border shadow-lg flex items-center justify-center active:scale-95 transition-all"
-                                title="跳轉到下一個未打卡行程"
+                                onClick={toggleCollapseDone}
+                                className={`w-10 h-10 rounded-full backdrop-blur-md border shadow-lg flex items-center justify-center active:scale-95 transition-all ${
+                                    collapseDone
+                                        ? 'theme-accent-btn'
+                                        : 'theme-surface text-slate-600 dark:text-slate-200'
+                                }`}
+                                title={collapseDone ? "展開全部已完成行程" : "摺疊已完成行程"}
                             >
-                                <Icon name="skip-forward" size={18} />
+                                <Icon name={collapseDone ? "eye-off" : "eye"} size={18} />
                             </button>
                             <button
                                 type="button"
                                 onClick={jumpToHotelItinerary}
-                                className="w-8 h-8 rounded-full theme-surface backdrop-blur-md border text-slate-600 dark:text-slate-200 shadow-lg flex items-center justify-center active:scale-95 transition-all"
+                                className="w-10 h-10 rounded-full theme-surface backdrop-blur-md border text-slate-600 dark:text-slate-200 shadow-lg flex items-center justify-center active:scale-95 transition-all"
                                 title="跳轉到今日住宿"
                             >
                                 <Icon name="bed" size={18} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={jumpToNextItinerary}
+                                className="w-10 h-10 rounded-full theme-accent-btn backdrop-blur-md border shadow-lg flex items-center justify-center active:scale-95 transition-all"
+                                title="跳轉到下一個未打卡行程"
+                            >
+                                <Icon name="skip-forward" size={18} />
                             </button>
                         </div>
                     )}
@@ -3923,7 +4063,9 @@
                                     }
                                 }
                             }}
-                            className="fixed bottom-24 right-5 z-[90] bg-red-500 text-white px-5 py-3 rounded-full shadow-[0_10px_25px_rgba(239,68,68,0.4)] font-black text-sm flex items-center gap-2 animate-bounce active:scale-95"
+                            className={`fixed bottom-24 z-[90] bg-red-500 text-white px-5 py-3 rounded-full shadow-[0_10px_25px_rgba(239,68,68,0.4)] font-black text-sm flex items-center gap-2 animate-bounce active:scale-95 ${
+                                activeTab === 'itinerary' ? 'right-16' : 'right-5'
+                            }`}
                         >
                             <Icon name="cloud-upload" size={18} />
                             發布更新
