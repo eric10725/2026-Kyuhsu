@@ -2,7 +2,8 @@
 <html lang="zh-TW" class="transition-colors duration-300">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#f8fafc">
     <title>2026 九州自駕遊</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♨️</text></svg>">
     
@@ -210,18 +211,64 @@
             document.head.appendChild(appleLink);
 
             // 2. 供 Android Chrome 安裝 PWA 捷徑使用 (解決「無法安裝這個應用程式」)
-            var manifest = {
-                name: "2026 九州自駕遊",
-                short_name: "九州自駕",
-                start_url: window.location.href,
-                display: "standalone",
-                background_color: "#f8fafc",
-                theme_color: "#0284c7",
-                icons: [
-                    { src: pngUrl, sizes: "192x192", type: "image/png" },
-                    { src: pngUrl, sizes: "512x512", type: "image/png" }
-                ]
-            };
+            (function() {
+                var canvas = document.createElement('canvas');
+                canvas.width = 192;
+                canvas.height = 192;
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = "#e0f2fe";
+                ctx.beginPath();
+                ctx.roundRect(0, 0, 192, 192, 42);
+                ctx.fill();
+                ctx.font = "115px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("♨️", 96, 106);
+                var pngUrl = canvas.toDataURL('image/png');
+
+                var appleLink = document.createElement('link');
+                appleLink.rel = 'apple-touch-icon';
+                appleLink.href = pngUrl;
+                document.head.appendChild(appleLink);
+
+                var manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                document.head.appendChild(manifestLink);
+
+                var paletteChrome = {
+                    'light-sky':    { bg: '#f8fafc', theme: '#f8fafc' },
+                    'light-washi':  { bg: '#faf6f0', theme: '#faf6f0' },
+                    'light-matcha': { bg: '#f2f7f4', theme: '#f2f7f4' },
+                    'dark-night':   { bg: '#0f172a', theme: '#0f172a' },
+                    'dark-amber':   { bg: '#14100d', theme: '#14100d' },
+                    'dark-aurora':  { bg: '#071318', theme: '#071318' }
+                };
+
+                window.syncThemeChrome = function() {
+                    var isDark = document.documentElement.classList.contains('dark');
+                    var palette = document.documentElement.getAttribute('data-palette') || (isDark ? 'dark-night' : 'light-sky');
+                    var colors = paletteChrome[palette] || (isDark ? paletteChrome['dark-night'] : paletteChrome['light-sky']);
+
+                    var metaTheme = document.querySelector('meta[name="theme-color"]');
+                    if (metaTheme) metaTheme.setAttribute('content', colors.theme);
+
+                    var manifest = {
+                        name: "2026 九州自駕遊",
+                        short_name: "九州自駕",
+                        start_url: window.location.href,
+                        display: "standalone",
+                        background_color: colors.bg,
+                        theme_color: colors.theme,
+                        icons: [
+                            { src: pngUrl, sizes: "192x192", type: "image/png" },
+                            { src: pngUrl, sizes: "512x512", type: "image/png" }
+                        ]
+                    };
+                    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+                };
+
+                window.syncThemeChrome();
+            })();
             var manifestLink = document.createElement('link');
             manifestLink.rel = 'manifest';
             manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
@@ -684,15 +731,16 @@
             const activePaletteObj = (isDarkMode ? THEME_PALETTES.dark : THEME_PALETTES.light)
                 .find(p => p.id === activePaletteId) || THEME_PALETTES[isDarkMode ? 'dark' : 'light'][0];
 
-            useEffect(() => {
-                document.documentElement.setAttribute('data-palette', activePaletteId);
-                document.body.classList.add('theme-skinned');
-                if (isDarkMode) {
-                    localStorage.setItem('kyushu_dark_palette', darkPalette);
-                } else {
-                    localStorage.setItem('kyushu_light_palette', lightPalette);
-                }
-            }, [isDarkMode, lightPalette, darkPalette, activePaletteId]);
+                useEffect(() => {
+                    document.documentElement.setAttribute('data-palette', activePaletteId);
+                    document.body.classList.add('theme-skinned');
+                    if (isDarkMode) {
+                        localStorage.setItem('kyushu_dark_palette', darkPalette);
+                    } else {
+                        localStorage.setItem('kyushu_light_palette', lightPalette);
+                    }
+                    if (window.syncThemeChrome) window.syncThemeChrome();
+                }, [isDarkMode, lightPalette, darkPalette, activePaletteId]);
 
             // 網頁載入時，檢查之前有沒有存過停車位置
             useEffect(() => {
