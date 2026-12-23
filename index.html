@@ -58,6 +58,7 @@
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
         .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
@@ -1475,6 +1476,47 @@
             // 🏆 九州集章與成就解鎖系統 (18 枚徽章 + 篩選 + 最新標記)
             const [showAchievements, setShowAchievements] = useState(false);
             const [showSummaryCard, setShowSummaryCard] = useState(false);
+            const [isDownloadingCard, setIsDownloadingCard] = useState(false);
+
+            const downloadSummaryCard = async () => {
+                const el = document.getElementById('summary-card-capture');
+                if (!el) return;
+                if (!window.html2canvas) {
+                    showToast('下載工具載入中，請稍後再試', 'alert-circle');
+                    return;
+                }
+                try {
+                    setIsDownloadingCard(true);
+                    if (navigator.vibrate) navigator.vibrate(20);
+                    const canvas = await window.html2canvas(el, {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: false,
+                        backgroundColor: '#0f172a',
+                        logging: false,
+                        onclone: (clonedDoc) => {
+                            const card = clonedDoc.getElementById('summary-card-capture');
+                            if (!card) return;
+                            card.style.boxShadow = 'none';
+                            card.querySelectorAll('*').forEach((node) => {
+                                node.style.backdropFilter = 'none';
+                                node.style.webkitBackdropFilter = 'none';
+                                node.style.textShadow = 'none';
+                            });
+                        }
+                    });
+                    const link = document.createElement('a');
+                    link.download = `2026-kyushu-memorial-${activeSummaryBg.id}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showToast('✅ 紀念卡已下載到相簿／檔案！', 'check-circle');
+                } catch (e) {
+                    console.error('Download Summary Card Error:', e);
+                    showToast('下載失敗，請確認背景圖片已同網域載入', 'alert-circle');
+                } finally {
+                    setIsDownloadingCard(false);
+                }
+            };
             const summaryBgOptions = [
                 {
                     id: 'htb-night',
@@ -3710,210 +3752,170 @@
                         </div>
                     )}
 
-                    {/* 🎴 九州制霸結算卡 Modal（風景紀念票根版，適合截圖留念） */}
+                    {/* 🎴 九州制霸結算卡 Modal（放大紀念票根版 + 一鍵下載 PNG） */}
                     {showSummaryCard && (
                         <div
-                            className="fixed inset-0 bg-black/75 backdrop-blur-md z-[60] flex items-center justify-center p-4 animate-fade-in"
+                            className="fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex flex-col items-center justify-center p-2.5 sm:p-4 animate-fade-in overflow-y-auto"
                             onClick={() => setShowSummaryCard(false)}
                         >
                             <div
-                                className="w-full max-w-sm rounded-[2rem] overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] border border-white/20 animate-pop-in max-h-[90vh] overflow-y-auto relative text-white"
-                                style={{
-                                    backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.68) 45%, rgba(15, 23, 42, 0.88) 100%), url('${activeSummaryBg.url}')`,
-                                    backgroundSize: 'cover',
-                                    backgroundPosition: 'center',
-                                    textShadow: '0 1px 2px rgba(0,0,0,0.45)'
-                                }}
+                                className="w-full max-w-[420px] flex flex-col gap-3 my-auto"
                                 onClick={(e) => e.stopPropagation()}
                             >
-                                {/* 頂部裝飾條 & 關閉按鈕 */}
-                                <div className="p-4 pb-2 flex justify-between items-start relative z-10">
-                                    <div className="inline-flex items-center gap-1.5 bg-amber-500/90 backdrop-blur-md text-slate-900 px-3 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm">
-                                        ✨ {tripSummaryStats.rankTitle}
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowSummaryCard(false)}
-                                        className="p-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white/90 backdrop-blur-md transition-colors"
-                                    >
-                                        <Icon name="x" size={16} />
-                                    </button>
-                                </div>
+                                {/* ⬇️ 這一塊才是真正會被下載成圖片的紀念卡本體 ⬇️ */}
+                                <div
+                                    id="summary-card-capture"
+                                    className="w-full rounded-[2rem] overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.55)] border border-white/25 animate-pop-in relative text-white bg-slate-900"
+                                >
+                                    {/* 底層風景圖 + 漸層遮罩（html2canvas 穩定支援） */}
+                                    <img
+                                        src={activeSummaryBg.url}
+                                        alt={activeSummaryBg.label}
+                                        crossOrigin="anonymous"
+                                        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+                                    />
+                                    <div
+                                        className="absolute inset-0 pointer-events-none"
+                                        style={{
+                                            background: 'linear-gradient(to bottom, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0.68) 45%, rgba(15, 23, 42, 0.90) 100%)'
+                                        }}
+                                    />
 
-                                {/* 標題區 */}
-                                <div className="px-5 pb-3 pt-1 text-left relative z-10">
-                                    <div className="text-[9px] font-black tracking-[0.25em] uppercase text-amber-300/90 mb-1">
-                                        KYUSHU SELF-DRIVE ROAD TRIP 2026-2027
-                                    </div>
-                                    <h3 className="text-2xl font-black tracking-wide drop-shadow-md text-white flex items-center gap-1.5">
-                                        九州自駕制霸紀念卡 <span className="text-lg">♨️</span>
-                                    </h3>
-                                    <p className="text-[10px] text-white/80 font-medium tracking-wide mt-1">
-                                        12/26 — 01/03 ・ 博多・豪斯登堡・福岡・阿蘇・熊本
-                                    </p>
-                                </div>
-
-                                {/* 票根虛線割線 */}
-                                <div className="relative flex items-center justify-between px-5 my-1 z-10">
-                                    <div className="w-2.5 h-5 rounded-r-full bg-black/75 -ml-5"></div>
-                                    <div className="flex-1 border-t border-dashed border-white/25 mx-1"></div>
-                                    <div className="w-2.5 h-5 rounded-l-full bg-black/75 -mr-5"></div>
-                                </div>
-
-                                {/* 主要數據區（毛玻璃質感面板） */}
-                                <div className="p-4 space-y-3 relative z-10">
-                                    {/* 9 天足跡條 */}
-                                    <div className="p-3.5 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15">
-                                        <div className="flex justify-between items-center mb-2">
-                                            <span className="text-[10px] font-black text-amber-200 tracking-wider flex items-center gap-1">
-                                                🗺️ 9日足跡行蹤
-                                            </span>
-                                            <span className="text-[10px] font-black text-white bg-emerald-500/70 px-1.5 py-0.5 rounded-md">
-                                                已跑 {tripSummaryStats.doneStops} / {tripSummaryStats.totalStops} 站 ({tripSummaryStats.stopPct}%)
-                                            </span>
+                                    <div className="p-5 pb-2 flex justify-between items-center relative z-10">
+                                        <div className="bg-amber-400 text-slate-900 px-3.5 py-1.5 rounded-full text-[11px] font-black leading-none whitespace-nowrap">
+                                            {tripSummaryStats.rankTitle}
                                         </div>
-                                        <div className="grid grid-cols-9 gap-1.5">
-                                            {tripSummaryStats.dailyProgress.map(d => (
-                                                <div key={d.day} className="flex flex-col items-center gap-1">
-                                                    <div
-                                                        className={`w-full h-2 rounded-sm transition-all ${
-                                                            d.pct === 100
-                                                                ? 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.6)]'
-                                                                : d.pct > 0
-                                                                    ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.5)]'
-                                                                    : 'bg-white/20'
-                                                        }`}
-                                                        title={`Day ${d.day}: ${d.done}/${d.total}`}
-                                                    />
-                                                    <span className="text-[8px] font-bold text-white/70">D{d.day}</span>
-                                                </div>
-                                            ))}
-                                        </div>
+                                        <span className="text-[10px] font-black tracking-[0.2em] text-white/80 leading-none">
+                                            NO.2026-KYU
+                                        </span>
                                     </div>
 
-                                    {/* 三項數據膠囊 */}
-                                    <div className="grid grid-cols-3 gap-2">
-                                        <div className="p-2.5 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 text-center">
-                                            <div className="text-[9px] font-bold text-white/60">解鎖徽章</div>
-                                            <div className="text-lg font-black text-amber-300 mt-0.5">
-                                                {unlockedCount}<span className="text-[10px] text-white/60">/{achievementsList.length}</span>
-                                            </div>
+                                    <div className="px-5 pb-3 pt-1 text-left relative z-10">
+                                        <div className="text-[10px] font-black tracking-[0.22em] uppercase text-amber-300 mb-1">
+                                            KYUSHU SELF-DRIVE ROAD TRIP 2026-2027
                                         </div>
-                                        <div className="p-2.5 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 text-center">
-                                            <div className="text-[9px] font-bold text-white/60">戰利品採購</div>
-                                            <div className="text-lg font-black text-rose-300 mt-0.5">
-                                                {purchasedShoppingCount}<span className="text-[10px] text-white/60">/{totalShoppingItems}</span>
-                                            </div>
-                                        </div>
-                                        <div className="p-2.5 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 text-center">
-                                            <div className="text-[9px] font-bold text-white/60">戰利品均分</div>
-                                            <div className="text-lg font-black text-yellow-300 mt-0.5">
-                                                {tripSummaryStats.avgRating !== '—' ? `⭐ ${tripSummaryStats.avgRating}` : '—'}
-                                            </div>
-                                        </div>
+                                        <h3 className="text-[25px] leading-tight font-black tracking-wide text-white">
+                                            九州自駕制霸紀念卡 ♨️
+                                        </h3>
+                                        <p className="text-[11px] text-white/85 font-medium mt-1">
+                                            12/26 — 01/03 ・ 博多・豪斯登堡・福岡・阿蘇・熊本
+                                        </p>
                                     </div>
 
-                                    {/* 戰績 MVP + 行李狀態 */}
-                                    <div className="grid grid-cols-2 gap-2 text-[11px]">
-                                        <div className="p-2.5 rounded-xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 flex items-center gap-2">
-                                            <span className="text-base shrink-0">🛒</span>
-                                            <div className="min-w-0">
-                                                <div className="text-[8px] font-bold text-white/60 leading-none">最愛採購商店</div>
-                                                <div className="font-black text-white truncate mt-0.5">
-                                                    {tripSummaryStats.mvpShop ? `${tripSummaryStats.mvpShop.name} (${tripSummaryStats.mvpShop.count}品)` : '尚未開逛'}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="p-2.5 rounded-xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 flex items-center gap-2">
-                                            <span className="text-base shrink-0">🧳</span>
-                                            <div className="min-w-0">
-                                                <div className="text-[8px] font-bold text-white/60 leading-none">行李準備進度</div>
-                                                <div className="font-black text-white truncate mt-0.5">
-                                                    {packingProgress}%（{checkedPackingCount}/{totalPackingItems}）
-                                                </div>
-                                            </div>
-                                        </div>
+                                    <div className="px-5 my-1 relative z-10">
+                                        <div className="border-t border-dashed border-white/30" />
                                     </div>
 
-                                    {/* 最高分愛將 TOP 3 */}
-                                    {tripSummaryStats.topRated.length > 0 && (
-                                        <div className="p-3 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15">
-                                            <div className="text-[10px] font-black text-amber-200 mb-1.5 flex items-center gap-1">
-                                                🏅 戰利品愛將 TOP {tripSummaryStats.topRated.length}
+                                    <div className="p-5 pt-3 space-y-3.5 relative z-10">
+                                        <div className="p-3.5 rounded-2xl bg-slate-950/60 border border-white/15">
+                                            <div className="flex justify-between items-center gap-2 mb-2.5">
+                                                <span className="text-[11px] font-black text-amber-200 leading-none">
+                                                    🗺️ 9日足跡行蹤
+                                                </span>
+                                                <span className="text-[10px] font-black text-white bg-emerald-600 px-2.5 py-1 rounded-md leading-none whitespace-nowrap">
+                                                    已跑 {tripSummaryStats.doneStops} / {tripSummaryStats.totalStops} 站 ({tripSummaryStats.stopPct}%)
+                                                </span>
                                             </div>
-                                            <div className="space-y-1">
-                                                {tripSummaryStats.topRated.map((item, i) => (
-                                                    <div key={item.name} className="flex items-center justify-between text-xs">
-                                                        <span className="font-bold text-white/95 truncate pr-2">
-                                                            {i + 1}. {item.name}
-                                                        </span>
-                                                        <span className="shrink-0 font-black text-amber-300">
-                                                            ⭐ {item.rating}
-                                                        </span>
+                                            <div className="grid grid-cols-9 gap-1.5">
+                                                {tripSummaryStats.dailyProgress.map(d => (
+                                                    <div key={d.day} className="flex flex-col items-center gap-1">
+                                                        <div
+                                                            className={`w-full h-2.5 rounded-sm ${
+                                                                d.pct === 100
+                                                                    ? 'bg-amber-400'
+                                                                    : d.pct > 0
+                                                                        ? 'bg-emerald-400'
+                                                                        : 'bg-white/25'
+                                                            }`}
+                                                        />
+                                                        <span className="text-[9px] font-bold text-white/75 leading-none">D{d.day}</span>
                                                     </div>
                                                 ))}
                                             </div>
                                         </div>
-                                    )}
 
-                                    {/* 已解鎖徽章膠囊 */}
-                                    <div className="flex flex-wrap justify-center gap-1.5 pt-0.5">
-                                        {achievementsList.filter(b => b.unlocked).slice(0, 6).map(b => (
-                                            <span
-                                                key={b.id}
-                                                className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/10 text-white flex items-center gap-1 shadow-sm"
-                                            >
-                                                <span>{b.icon}</span>
-                                                <span>{b.title}</span>
-                                            </span>
-                                        ))}
-                                        {unlockedCount > 6 && (
-                                            <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-900">
-                                                +{unlockedCount - 6} 枚
-                                            </span>
-                                        )}
-                                        {unlockedCount === 0 && (
-                                            <span className="text-[10px] text-white/60 py-1">
-                                                開始打卡與採買，徽章會自動點亮！
-                                            </span>
-                                        )}
+                                        <div className="grid grid-cols-3 gap-2.5">
+                                            <div className="p-3 rounded-2xl bg-slate-950/60 border border-white/15 text-center">
+                                                <div className="text-[10px] font-bold text-white/70">解鎖徽章</div>
+                                                <div className="text-xl font-black text-amber-300 mt-1 leading-tight">
+                                                    {unlockedCount}<span className="text-[11px] text-white/65">/{achievementsList.length}</span>
+                                                </div>
+                                            </div>
+                                            <div className="p-3 rounded-2xl bg-slate-950/60 border border-white/15 text-center">
+                                                <div className="text-[10px] font-bold text-white/70">戰利品採購</div>
+                                                <div className="text-xl font-black text-rose-300 mt-1 leading-tight">
+                                                    {purchasedShoppingCount}<span className="text-[11px] text-white/65">/{totalShoppingItems}</span>
+                                                </div>
+                                            </div>
+                                            <div className="p-3 rounded-2xl bg-slate-950/60 border border-white/15 text-center">
+                                                <div className="text-[10px] font-bold text-white/70">戰利品均分</div>
+                                                <div className="text-xl font-black text-yellow-300 mt-1 leading-tight">
+                                                    {tripSummaryStats.avgRating !== '—' ? `⭐${tripSummaryStats.avgRating}` : '—'}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-2.5 text-xs">
+                                            <div className="p-3 rounded-xl bg-slate-950/60 border border-white/15">
+                                                <div className="text-[9px] font-bold text-white/65">🛒 最愛採購商店</div>
+                                                <div className="font-black text-white mt-1 leading-snug break-words">
+                                                    {tripSummaryStats.mvpShop ? `${tripSummaryStats.mvpShop.name} (${tripSummaryStats.mvpShop.count}品)` : '尚未開逛'}
+                                                </div>
+                                            </div>
+                                            <div className="p-3 rounded-xl bg-slate-950/60 border border-white/15">
+                                                <div className="text-[9px] font-bold text-white/65">🧳 行李準備進度</div>
+                                                <div className="font-black text-white mt-1 leading-snug">
+                                                    {packingProgress}%（{checkedPackingCount}/{totalPackingItems}）
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* TOP 3 與徽章膠囊維持原邏輯，改用 bg-slate-950/60 取代 backdrop-blur-md */}
+                                    </div>
+                                </div>
+
+                                {/* ⬇️ 卡片外部控制列：背景切換 + 下載 PNG + 關閉（不會被截進圖裡） ⬇️ */}
+                                <div className="px-1 space-y-2.5">
+                                    <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                                        {summaryBgOptions.map((bg, idx) => {
+                                            const isActive = summaryBgIdx === idx;
+                                            return (
+                                                <button
+                                                    key={bg.id}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSummaryBgIdx(idx);
+                                                        if (navigator.vibrate) navigator.vibrate(15);
+                                                    }}
+                                                    className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all active:scale-95 ${
+                                                        isActive
+                                                            ? 'bg-amber-400 text-slate-900 border-amber-200 shadow-sm'
+                                                            : 'bg-white/10 text-white/85 border-white/20 hover:bg-white/20'
+                                                    }`}
+                                                >
+                                                    {bg.label}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
 
-                                    {/* 底部背景切換列 */}
-                                    <div
-                                        className="pt-2.5 border-t border-dashed border-white/20 space-y-2"
-                                        onClick={(e) => e.stopPropagation()}
-                                    >
-                                        <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                                            {summaryBgOptions.map((bg, idx) => {
-                                                const isActive = summaryBgIdx === idx;
-                                                return (
-                                                    <button
-                                                        key={bg.id}
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setSummaryBgIdx(idx);
-                                                            if (navigator.vibrate) navigator.vibrate(15);
-                                                        }}
-                                                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all active:scale-95 ${
-                                                            isActive
-                                                                ? 'bg-amber-400 text-slate-900 border-amber-200 shadow-sm'
-                                                                : 'bg-black/35 text-white/80 border-white/15 hover:bg-black/50'
-                                                        }`}
-                                                    >
-                                                        {bg.label}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                        <div className="text-center">
-                                            <div className="text-[9px] font-bold text-amber-300/80 tracking-widest uppercase">
-                                                ✨ 2026-2027 KYUSHU MEMORIAL PASS ✨
-                                            </div>
-                                            <div className="text-[8px] text-white/50 mt-0.5">
-                                                長按或截圖保存・記錄旅途中的每一步美好
-                                            </div>
-                                        </div>
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            disabled={isDownloadingCard}
+                                            onClick={downloadSummaryCard}
+                                            className="flex-1 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-900 font-black text-sm shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all"
+                                        >
+                                            <Icon name={isDownloadingCard ? "loader-circle" : "download"} size={18} className={isDownloadingCard ? "animate-spin" : ""} />
+                                            {isDownloadingCard ? '產生圖片中...' : '下載紀念卡'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowSummaryCard(false)}
+                                            className="px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/20 active:scale-95 transition-all"
+                                        >
+                                            關閉
+                                        </button>
                                     </div>
                                 </div>
                             </div>
