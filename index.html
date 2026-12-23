@@ -1443,69 +1443,6 @@
             const [achievementFilter, setAchievementFilter] = useState('all'); // 'all' | 'unlocked' | 'locked'
             const [latestUnlockedId, setLatestUnlockedId] = useState(null);
 
-            const tripSummaryStats = useMemo(() => {
-                const dayKeys = Object.keys(itinerary).sort((a, b) => Number(a) - Number(b));
-                const totalStops = dayKeys.reduce((sum, k) => sum + (itinerary[k].items?.length || 0), 0);
-                const doneStops = dayKeys.reduce((sum, k) => {
-                    const items = itinerary[k]?.items || [];
-                    return sum + items.filter((_, idx) => doneItinerary[`${k}-${idx}`]).length;
-                }, 0);
-                const stopPct = totalStops ? Math.round((doneStops / totalStops) * 100) : 0;
-
-                // 每日足跡陣列
-                const dailyProgress = dayKeys.map(k => {
-                    const items = itinerary[k]?.items || [];
-                    const done = items.filter((_, idx) => doneItinerary[`${k}-${idx}`]).length;
-                    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
-                    return { day: k, done, total: items.length, pct };
-                });
-
-                // 評分統計
-                const ratedValues = Object.values(shoppingState)
-                    .map(s => Number(s?.rating || 0))
-                    .filter(v => v > 0);
-                const avgRating = ratedValues.length > 0
-                    ? (ratedValues.reduce((a, b) => a + b, 0) / ratedValues.length).toFixed(1)
-                    : '—';
-                const topRated = Object.entries(shoppingState)
-                    .filter(([, s]) => (s?.rating || 0) >= 8)
-                    .sort((a, b) => (b[1].rating || 0) - (a[1].rating || 0))
-                    .slice(0, 3)
-                    .map(([name, s]) => ({ name, rating: s.rating }));
-
-                // 採買最多的商店
-                let mvpShop = null;
-                shops.forEach(s => {
-                    const count = s.items.split('、').filter(raw => {
-                        const name = raw.trim();
-                        return name && shoppingState[name]?.purchased;
-                    }).length;
-                    if (count > 0 && (!mvpShop || count > mvpShop.count)) {
-                        mvpShop = { name: s.cat, count };
-                    }
-                });
-
-                // 旅人稱號（隨進度升級）
-                const rankTitle =
-                    unlockedCount >= 12 ? '👑 九州傳說制霸王' :
-                    stopPct >= 80 ? '🌋 阿蘇火山征服者' :
-                    purchasedShoppingCount >= 15 ? '🛍️ 博多掃貨大富翁' :
-                    stopPct >= 40 ? '🍜 九州深度漫遊者' :
-                    '♨️ 溫泉自駕啟程中';
-
-                return {
-                    totalStops,
-                    doneStops,
-                    stopPct,
-                    dailyProgress,
-                    avgRating,
-                    ratedCount: ratedValues.length,
-                    topRated,
-                    mvpShop,
-                    rankTitle
-                };
-            }, [itinerary, doneItinerary, shoppingState, shops, unlockedCount, purchasedShoppingCount]);
-
             const achievementsList = useMemo(() => {
                 // 輔助函式：檢查某天是否已完成特定標題關鍵字的打卡
                 const isDayTitleDone = (dayNum, keyword) => {
@@ -1732,6 +1669,69 @@
             const [weatherReloadKey, setWeatherReloadKey] = useState(0);
 
             const unlockedCount = achievementsList.filter(a => a.unlocked).length;
+
+            const tripSummaryStats = useMemo(() => {
+                const dayKeys = Object.keys(itinerary).sort((a, b) => Number(a) - Number(b));
+                const totalStops = dayKeys.reduce((sum, k) => sum + (itinerary[k].items?.length || 0), 0);
+                const doneStops = dayKeys.reduce((sum, k) => {
+                    const items = itinerary[k]?.items || [];
+                    return sum + items.filter((_, idx) => doneItinerary[`${k}-${idx}`]).length;
+                }, 0);
+                const stopPct = totalStops ? Math.round((doneStops / totalStops) * 100) : 0;
+
+                // 每日足跡陣列
+                const dailyProgress = dayKeys.map(k => {
+                    const items = itinerary[k]?.items || [];
+                    const done = items.filter((_, idx) => doneItinerary[`${k}-${idx}`]).length;
+                    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+                    return { day: k, done, total: items.length, pct };
+                });
+
+                // 評分統計
+                const ratedValues = Object.values(shoppingState)
+                    .map(s => Number(s?.rating || 0))
+                    .filter(v => v > 0);
+                const avgRating = ratedValues.length > 0
+                    ? (ratedValues.reduce((a, b) => a + b, 0) / ratedValues.length).toFixed(1)
+                    : '—';
+                const topRated = Object.entries(shoppingState)
+                    .filter(([, s]) => (s?.rating || 0) >= 8)
+                    .sort((a, b) => (b[1].rating || 0) - (a[1].rating || 0))
+                    .slice(0, 3)
+                    .map(([name, s]) => ({ name, rating: s.rating }));
+
+                // 採買最多的商店
+                let mvpShop = null;
+                shops.forEach(s => {
+                    const count = s.items.split('、').filter(raw => {
+                        const name = raw.trim();
+                        return name && shoppingState[name]?.purchased;
+                    }).length;
+                    if (count > 0 && (!mvpShop || count > mvpShop.count)) {
+                        mvpShop = { name: s.cat, count };
+                    }
+                });
+
+                // 旅人稱號（隨進度升級）
+                const rankTitle =
+                    unlockedCount >= 12 ? '👑 九州傳說制霸王' :
+                    stopPct >= 80 ? '🌋 阿蘇火山征服者' :
+                    purchasedShoppingCount >= 15 ? '🛍️ 博多掃貨大富翁' :
+                    stopPct >= 40 ? '🍜 九州深度漫遊者' :
+                    '♨️ 溫泉自駕啟程中';
+
+                return {
+                    totalStops,
+                    doneStops,
+                    stopPct,
+                    dailyProgress,
+                    avgRating,
+                    ratedCount: ratedValues.length,
+                    topRated,
+                    mvpShop,
+                    rankTitle
+                };
+            }, [itinerary, doneItinerary, shoppingState, shops, unlockedCount, purchasedShoppingCount]);
 
             // 記錄上一次的解鎖狀態與啟動時間，避免重新開啟 App 或雲端同步初期誤觸發動畫
             const prevUnlockedRef = useRef(null);
@@ -3661,10 +3661,10 @@
                             <div
                                 className="w-full max-w-sm rounded-[2rem] overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] border border-white/20 animate-pop-in max-h-[90vh] overflow-y-auto relative text-white"
                                 style={{
-                                    backgroundImage: "linear-gradient(to bottom, rgba(15, 23, 42, 0.4) 0%, rgba(15, 23, 42, 0.65) 40%, rgba(15, 23, 42, 0.85) 100%), url('b722c2-6-final.jpg')",
+                                    backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.68) 45%, rgba(15, 23, 42, 0.88) 100%), url('${activeSummaryBg.url}')`,
                                     backgroundSize: 'cover',
                                     backgroundPosition: 'center',
-                                    textShadow: '0 1px 2px rgba(0,0,0,0.4)'
+                                    textShadow: '0 1px 2px rgba(0,0,0,0.45)'
                                 }}
                                 onClick={(e) => e.stopPropagation()}
                             >
