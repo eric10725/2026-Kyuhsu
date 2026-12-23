@@ -3782,8 +3782,9 @@
                                     />
 
                                     <div className="p-5 pb-2 flex justify-between items-center relative z-10">
-                                        <div className="bg-amber-400 text-slate-900 px-3.5 py-1.5 rounded-full text-[11px] font-black leading-none whitespace-nowrap">
-                                            {tripSummaryStats.rankTitle}
+                                        <div className="flex items-center gap-1.5 bg-amber-400 text-slate-900 px-3.5 py-1.5 rounded-full text-[11px] font-black leading-[1.2] whitespace-nowrap">
+                                            <span className="shrink-0">{tripSummaryStats.rankTitle.split(' ')[0]}</span>
+                                            <span>{tripSummaryStats.rankTitle.split(' ').slice(1).join(' ')}</span>
                                         </div>
                                         <span className="text-[10px] font-black tracking-[0.2em] text-white/80 leading-none">
                                             NO.2026-KYU
@@ -3794,8 +3795,9 @@
                                         <div className="text-[10px] font-black tracking-[0.22em] uppercase text-amber-300 mb-1">
                                             KYUSHU SELF-DRIVE ROAD TRIP 2026-2027
                                         </div>
-                                        <h3 className="text-[25px] leading-tight font-black tracking-wide text-white">
-                                            九州自駕制霸紀念卡 ♨️
+                                        <h3 className="flex items-center gap-2 text-[25px] leading-[1.2] font-black tracking-wide text-white">
+                                            <span>九州自駕制霸紀念卡</span>
+                                            <span className="text-[22px] shrink-0">♨️</span>
                                         </h3>
                                         <p className="text-[11px] text-white/85 font-medium mt-1">
                                             12/26 — 01/03 ・ 博多・豪斯登堡・福岡・阿蘇・熊本
@@ -3809,12 +3811,13 @@
                                     <div className="p-5 pt-3 space-y-3.5 relative z-10">
                                         <div className="p-3.5 rounded-2xl bg-slate-950/60 border border-white/15">
                                             <div className="flex justify-between items-center gap-2 mb-2.5">
-                                                <span className="text-[11px] font-black text-amber-200 leading-none">
-                                                    🗺️ 9日足跡行蹤
-                                                </span>
-                                                <span className="text-[10px] font-black text-white bg-emerald-600 px-2.5 py-1 rounded-md leading-none whitespace-nowrap">
+                                                <div className="flex items-center gap-1.5 text-[11px] font-black text-amber-200 leading-[1.2]">
+                                                    <span className="shrink-0">🗺️</span>
+                                                    <span>9日足跡行蹤</span>
+                                                </div>
+                                                <div className="flex items-center text-[10px] font-black text-white bg-emerald-600 px-2.5 py-1 rounded-md leading-[1.2] whitespace-nowrap">
                                                     已跑 {tripSummaryStats.doneStops} / {tripSummaryStats.totalStops} 站 ({tripSummaryStats.stopPct}%)
-                                                </span>
+                                                </div>
                                             </div>
                                             <div className="grid grid-cols-9 gap-1.5">
                                                 {tripSummaryStats.dailyProgress.map(d => (
@@ -3856,15 +3859,21 @@
                                         </div>
 
                                         <div className="grid grid-cols-2 gap-2.5 text-xs">
-                                            <div className="p-3 rounded-xl bg-slate-950/60 border border-white/15">
-                                                <div className="text-[9px] font-bold text-white/65">🛒 最愛採購商店</div>
-                                                <div className="font-black text-white mt-1 leading-snug break-words">
+                                            <div className="p-3 rounded-xl bg-slate-950/60 border border-white/15 flex flex-col justify-center">
+                                                <div className="flex items-center gap-1 text-[10px] font-bold text-white/70 leading-[1.2]">
+                                                    <span className="shrink-0">🛒</span>
+                                                    <span>最愛採購商店</span>
+                                                </div>
+                                                <div className="text-sm font-black text-white mt-1.5 leading-[1.25] break-words">
                                                     {tripSummaryStats.mvpShop ? `${tripSummaryStats.mvpShop.name} (${tripSummaryStats.mvpShop.count}品)` : '尚未開逛'}
                                                 </div>
                                             </div>
-                                            <div className="p-3 rounded-xl bg-slate-950/60 border border-white/15">
-                                                <div className="text-[9px] font-bold text-white/65">🧳 行李準備進度</div>
-                                                <div className="font-black text-white mt-1 leading-snug">
+                                            <div className="p-3 rounded-xl bg-slate-950/60 border border-white/15 flex flex-col justify-center">
+                                                <div className="flex items-center gap-1 text-[10px] font-bold text-white/70 leading-[1.2]">
+                                                    <span className="shrink-0">🧳</span>
+                                                    <span>行李準備進度</span>
+                                                </div>
+                                                <div className="text-sm font-black text-white mt-1.5 leading-[1.25]">
                                                     {packingProgress}%（{checkedPackingCount}/{totalPackingItems}）
                                                 </div>
                                             </div>
