@@ -364,6 +364,8 @@
             });
             const [editingItem, setEditingItem] = useState(null);
             const [starFilter, setStarFilter] = useState('all');
+            const [shopSearch, setShopSearch] = useState('');
+            const [hidePurchased, setHidePurchased] = useState(false);
             const [packingFilter, setPackingFilter] = useState('all');
             const [isSynced, setIsSynced] = useState(false);
 
@@ -372,6 +374,7 @@
             const [expandedTaxCat, setExpandedTaxCat] = useState(null);
             const [expandedDocCat, setExpandedDocCat] = useState(null);
             const [flashcardText, setFlashcardText] = useState(null);
+            const [showFlashcardFurigana, setShowFlashcardFurigana] = useState(false);
             const [showCarLocator, setShowCarLocator] = useState(false);
             const [carLocation, setCarLocation] = useState(null);
             const [showAccounting, setShowAccounting] = useState(false);
@@ -497,13 +500,19 @@
             const highlightTimerRef = useRef(null);
             const [collapseDone, setCollapseDone] = useState(false);
             const [expandedDoneGroups, setExpandedDoneGroups] = useState({});
+            const [showFabMenu, setShowFabMenu] = useState(false);
 
             useEffect(() => {
-                // 切換天數時，自動重置為展開狀態並清除高亮
+                // 切換天數時，自動重置為展開狀態、清除高亮並收合多功能選單
                 setCollapseDone(false);
                 setExpandedDoneGroups({});
                 setHighlightedItineraryKey(null);
+                setShowFabMenu(false);
             }, [activeDay]);
+
+            useEffect(() => {
+                setShowFabMenu(false);
+            }, [activeTab]);
 
             useEffect(() => {
                 return () => {
@@ -770,6 +779,21 @@
                 8: { officeCode: '430000', areaCode: '430030', name: '阿蘇' },       // 1/2 阿蘇火山/草千里
                 9: { officeCode: '430000', areaCode: '430000', name: '熊本' }        // 1/3 返回熊本搭機
             };
+
+            // 🎆 跨年夜／元旦專屬節慶彩蛋（不影響原本 6 組亮／暗色票）
+            const dayFestiveMeta = {
+                6: {
+                    badge: '✨ 2026 → 2027 跨年夜',
+                    sub: '今年最後一天，佛系倒數中',
+                    cardClass: 'border-amber-300/60 dark:border-amber-500/40 shadow-[0_0_24px_rgba(245,158,11,0.12)]'
+                },
+                7: {
+                    badge: '🌅 2027 元旦快樂',
+                    sub: '新年初詣，九州開運啟程',
+                    cardClass: 'border-rose-300/60 dark:border-rose-500/40 shadow-[0_0_24px_rgba(244,63,94,0.10)]'
+                }
+            };
+            const currentFestive = dayFestiveMeta[activeDay] || null;
 
             const translateWeather = (text) => {
                 if (!text) return "";
@@ -1379,7 +1403,7 @@
                 "努努雞": "博多站ming商店街內 努努雞專賣店",
                 "小林退熱貼": "粉色 0-2歲嬰兒，無薄荷醇＆無香料色素",
                 "持采UV高效防曬水凝乳EX": "價差450元，較水潤",
-                "安耐曬金鑽高效防曬露": "價差500元",
+                "安耐曬金鑽高效防曬露": "價差大(台灣約350~400/瓶)",
                 "資生堂 MOILIP 藥用護唇膏": "嘴唇乾裂、口角炎急救神物！",
                 "天草海食まるけん 海產": "天草海產專賣店，城彩苑排隊人氣王。\n🤤 推薦: 海膽可麗餅(うにコロッケ)：酥脆外皮包覆濃郁海膽白醬，推薦「濃郁原味(プレミアム)」與「原味」。",
                 "阿蘇庭山見 茶屋": "主打阿蘇鄉土料理與赤牛丼的景觀餐廳，設有內用座位。\n🤤 推薦: 阿蘇赤牛丼、馬肉溶岩燒：使用阿蘇放牧赤牛，肉質軟嫩多汁，適合坐下來享用正餐。",
@@ -1395,9 +1419,92 @@
 
             // 🏆 九州集章與成就解鎖系統 (18 枚徽章 + 篩選 + 最新標記)
             const [showAchievements, setShowAchievements] = useState(false);
+            const [showSummaryCard, setShowSummaryCard] = useState(false);
+            const summaryBgOptions = [
+                {
+                    id: 'htb-night',
+                    label: '豪斯登堡夜景',
+                    url: './assets/htb-night.jpg'
+                },
+                {
+                    id: 'marine-world',
+                    label: '海洋世界海之中道',
+                    url: './assets/marine-world.jpg'
+                },
+                {
+                    id: 'aso-view',
+                    label: '阿蘇山景',
+                    url: './assets/aso-view.jpg'
+                }
+            ];
+            const [summaryBgIdx, setSummaryBgIdx] = useState(0);
+            const activeSummaryBg = summaryBgOptions[summaryBgIdx] || summaryBgOptions[0];
             const [selectedBadge, setSelectedBadge] = useState(null);
             const [achievementFilter, setAchievementFilter] = useState('all'); // 'all' | 'unlocked' | 'locked'
             const [latestUnlockedId, setLatestUnlockedId] = useState(null);
+
+            const tripSummaryStats = useMemo(() => {
+                const dayKeys = Object.keys(itinerary).sort((a, b) => Number(a) - Number(b));
+                const totalStops = dayKeys.reduce((sum, k) => sum + (itinerary[k].items?.length || 0), 0);
+                const doneStops = dayKeys.reduce((sum, k) => {
+                    const items = itinerary[k]?.items || [];
+                    return sum + items.filter((_, idx) => doneItinerary[`${k}-${idx}`]).length;
+                }, 0);
+                const stopPct = totalStops ? Math.round((doneStops / totalStops) * 100) : 0;
+
+                // 每日足跡陣列
+                const dailyProgress = dayKeys.map(k => {
+                    const items = itinerary[k]?.items || [];
+                    const done = items.filter((_, idx) => doneItinerary[`${k}-${idx}`]).length;
+                    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+                    return { day: k, done, total: items.length, pct };
+                });
+
+                // 評分統計
+                const ratedValues = Object.values(shoppingState)
+                    .map(s => Number(s?.rating || 0))
+                    .filter(v => v > 0);
+                const avgRating = ratedValues.length > 0
+                    ? (ratedValues.reduce((a, b) => a + b, 0) / ratedValues.length).toFixed(1)
+                    : '—';
+                const topRated = Object.entries(shoppingState)
+                    .filter(([, s]) => (s?.rating || 0) >= 8)
+                    .sort((a, b) => (b[1].rating || 0) - (a[1].rating || 0))
+                    .slice(0, 3)
+                    .map(([name, s]) => ({ name, rating: s.rating }));
+
+                // 採買最多的商店
+                let mvpShop = null;
+                shops.forEach(s => {
+                    const count = s.items.split('、').filter(raw => {
+                        const name = raw.trim();
+                        return name && shoppingState[name]?.purchased;
+                    }).length;
+                    if (count > 0 && (!mvpShop || count > mvpShop.count)) {
+                        mvpShop = { name: s.cat, count };
+                    }
+                });
+
+                // 旅人稱號（隨進度升級）
+                const rankTitle =
+                    unlockedCount >= 12 ? '👑 九州傳說制霸王' :
+                    stopPct >= 80 ? '🌋 阿蘇火山征服者' :
+                    purchasedShoppingCount >= 15 ? '🛍️ 博多掃貨大富翁' :
+                    stopPct >= 40 ? '🍜 九州深度漫遊者' :
+                    '♨️ 溫泉自駕啟程中';
+
+                return {
+                    totalStops,
+                    doneStops,
+                    stopPct,
+                    dailyProgress,
+                    avgRating,
+                    ratedCount: ratedValues.length,
+                    topRated,
+                    mvpShop,
+                    rankTitle
+                };
+            }, [itinerary, doneItinerary, shoppingState, shops, unlockedCount, purchasedShoppingCount]);
 
             const achievementsList = useMemo(() => {
                 // 輔助函式：檢查某天是否已完成特定標題關鍵字的打卡
@@ -1758,14 +1865,31 @@
             const totalShoppingItems = useMemo(() => shops.reduce((sum, s) => sum + s.items.split('、').length, 0), [shops]);
             const purchasedShoppingCount = Object.values(shoppingState).filter(s => s.purchased).length;
 
+            let hiddenPurchasedTotal = 0;
             const filteredShops = shops.map(s => {
+                const q = shopSearch.trim().toLowerCase();
+                let hiddenCount = 0;
                 const items = s.items.split('、').filter(i => {
-                    const state = shoppingState[i] || { rating: 0 };
-                    if (starFilter === 'all') return true;
-                    if (starFilter === 'unrated') return state.rating === 0;
-                    return state.rating === parseInt(starFilter);
+                    const state = shoppingState[i] || { rating: 0, purchased: false };
+                    if (starFilter === 'unrated' && state.rating !== 0) return false;
+                    if (starFilter !== 'all' && starFilter !== 'unrated' && state.rating !== parseInt(starFilter)) return false;
+                    if (q) {
+                        const note = (shopNotes[i] || '').toLowerCase();
+                        const matched = (
+                            i.toLowerCase().includes(q) ||
+                            s.cat.toLowerCase().includes(q) ||
+                            note.includes(q)
+                        );
+                        if (!matched) return false;
+                    }
+                    if (hidePurchased && state.purchased) {
+                        hiddenCount++;
+                        hiddenPurchasedTotal++;
+                        return false;
+                    }
+                    return true;
                 });
-                return { ...s, filteredItems: items };
+                return { ...s, filteredItems: items, hiddenCount };
             }).filter(s => s.filteredItems.length > 0);
 
             // 行李頁面
@@ -2110,7 +2234,7 @@
                             {/* 左側：標題與倒數標籤 */}
                             <div className="flex flex-col justify-between">
                                 <h1 className="text-xl font-black [text-shadow:_0_2px_4px_rgb(0_0_0_/_50%)]">
-                                    2026 九州自駕♨️
+                                    2026 九州♨️
                                 </h1>
                                 {/* 💡 加入 mt-2.5 讓標籤稍微往下，與右邊的問候語水平對齊 */}
                                 <div className="flex items-center gap-2 mt-2.5">
@@ -2380,8 +2504,18 @@
                                         </button>
                                     )}
                                 </div>
-                                <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
+                                <div className={`bg-white dark:bg-slate-800 theme-surface rounded-3xl p-6 shadow-sm border transition-all duration-500 ${currentFestive ? currentFestive.cardClass : 'border-slate-100 dark:border-slate-700'}`}>
                                     <div className="sticky top-[108px] z-30 bg-white/70 dark:bg-slate-800/70 theme-sticky-surface backdrop-blur-md pt-2 -mt-2 border-b dark:border-slate-700 mb-0 pb-2 flex flex-col gap-2 transition-colors">
+                                        {currentFestive && (
+                                            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-700/40 animate-fade-in">
+                                                <span className="text-[11px] font-black text-amber-700 dark:text-amber-300 tracking-wide">
+                                                    {currentFestive.badge}
+                                                </span>
+                                                <span className="text-[10px] font-bold text-amber-600/80 dark:text-amber-300/75">
+                                                    {currentFestive.sub}
+                                                </span>
+                                            </div>
+                                        )}
                                         <div className="flex justify-between items-center w-full">
                                             <h2 className="font-bold text-lg theme-accent-text drop-shadow-sm px-1 leading-tight">
                                                 {itinerary[activeDay].date} {itinerary[activeDay].title}
@@ -2519,6 +2653,8 @@
                                                                         toggleItineraryDone(activeDay, idx);
                                                                         if (it.jumpToShop) {
                                                                             setStarFilter('all');
+                                                                            setShopSearch('');
+                                                                            setHidePurchased(false);
                                                                             setTargetShopCat(it.jumpToShop);
                                                                             setActiveTab('shopping');
                                                                         } else {
@@ -2824,6 +2960,21 @@
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2 ml-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setHidePurchased(prev => !prev);
+                                                if (navigator.vibrate) navigator.vibrate(15);
+                                            }}
+                                            className={`text-xs px-2.5 py-1.5 rounded-lg font-bold border flex items-center gap-1 active:scale-95 transition-all ${
+                                                hidePurchased
+                                                    ? 'theme-accent-btn'
+                                                    : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                                            }`}
+                                        >
+                                        <Icon name={hidePurchased ? "eye-off" : "eye"} size={13} />
+                                            {hidePurchased && hiddenPurchasedTotal > 0 ? `已隱藏 ${hiddenPurchasedTotal}` : '隱藏已購'}
+                                        </button>
                                         <button onClick={clearShoppingState} className="text-xs bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">清除紀錄</button>
                                         <select value={starFilter} onChange={e => setStarFilter(e.target.value)} className="text-xs border border-slate-200 dark:border-slate-700 rounded-lg p-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                                             <option value="all">全部</option>
@@ -2832,13 +2983,45 @@
                                         </select>
                                     </div>
                                 </div>
+
+                                {/* 🔍 必買快速搜尋列 */}
+                                <div className="sticky top-[100px] z-10 py-1 theme-sticky-surface backdrop-blur-md rounded-2xl">
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            placeholder="搜尋品項、商店或備註（例：甘王、防曬、明太子）..."
+                                            value={shopSearch}
+                                            onChange={(e) => setShopSearch(e.target.value)}
+                                            className="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-slate-800 theme-surface border border-slate-200 dark:border-slate-700 rounded-2xl text-sm shadow-sm outline-none"
+                                        />
+                                        <Icon name="search" className="absolute left-3 top-3 text-slate-400" size={18} />
+                                        {shopSearch && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setShopSearch('')}
+                                                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 active:scale-90 transition-all"
+                                                title="清除搜尋"
+                                            >
+                                                <Icon name="x-circle" size={18} />
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+
                                 <div className="grid gap-4">
                                     {filteredShops.map((s, idx) => {
                                         const theme = shopColors[s.color] || shopColors.pink;
                                         return (
                                             <div key={idx} id={`shop-cat-${s.cat}`} className={`bg-white dark:bg-slate-800 theme-surface p-4 rounded-2xl shadow-sm border-l-4 ${theme.border} transition-colors`}>
                                                 <div className="flex justify-between items-start mb-3">
-                                                    <h3 className={`font-bold ${theme.title}`}>{s.cat}</h3>
+                                                    <div className="flex items-center gap-2">
+                                                        <h3 className={`font-bold ${theme.title}`}>{s.cat}</h3>
+                                                        {hidePurchased && s.hiddenCount > 0 && (
+                                                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-400 font-bold">
+                                                                已隱藏 {s.hiddenCount} 項
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     {isAdminMode && (
                                                         <button 
                                                             onClick={(e) => { e.stopPropagation(); setEditShopItem({ idx, ...s }); }}
@@ -2867,6 +3050,24 @@
                                             </div>
                                         );
                                     })}
+                                    {filteredShops.length === 0 && (
+                                        <div className="theme-surface rounded-2xl p-6 text-center border text-slate-400 dark:text-slate-500 text-xs space-y-2">
+                                            <p>沒有符合條件的必買品項</p>
+                                            {(shopSearch || hidePurchased || starFilter !== 'all') && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setShopSearch('');
+                                                        setHidePurchased(false);
+                                                        setStarFilter('all');
+                                                    }}
+                                                    className="px-3 py-1.5 rounded-lg theme-accent-btn border font-bold text-xs active:scale-95 transition-all"
+                                                >
+                                                    重設篩選
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                                 {/* 商店新增按鈕 */}
                                 {isAdminMode && (
@@ -3066,7 +3267,15 @@
                                                                 <div className={`p-2 rounded-lg transition-colors ${isExpanded ? 'theme-surface theme-accent-text shadow-sm' : 'theme-muted text-slate-400 dark:text-slate-500'}`}>
                                                                     <Icon name={cat.icon} size={18} />
                                                                 </div>
-                                                                <span className={`font-bold text-sm text-left transition-colors ${isExpanded ? 'theme-accent-btn' : 'text-slate-600 dark:text-slate-300'}`}>{cat.title}</span>
+                                                                <span
+                                                                    className={`font-bold text-sm text-left transition-colors ${
+                                                                        cat.title === "出發與購物前準備"
+                                                                            ? (isExpanded ? 'theme-accent-text bg-transparent border-0 p-0' : 'text-slate-600 dark:text-slate-300 bg-transparent')
+                                                                            : (isExpanded ? 'theme-accent-text' : 'text-slate-600 dark:text-slate-300')
+                                                                    }`}
+                                                                >
+                                                                    {cat.title}
+                                                                </span>
                                                             </div>
                                                             <div className={`transition-transform duration-300 ease-in-out shrink-0 ml-2 ${isExpanded ? 'rotate-180' : 'rotate-0'}`}>
                                                                 <Icon name="chevron-down" size={16} className="text-slate-300 dark:text-slate-500" />
@@ -3108,77 +3317,85 @@
                                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">點選分類展開，直接指給日本工作人員看！</p>
                                         
                                         <div className="space-y-2">
-                                            {jpCategories.map((cat, catIdx) => (
-                                                <div key={cat.title} className="border theme-surface rounded-2xl overflow-hidden transition-colors">
-                                                    <div className={`w-full flex justify-between items-center pr-3 transition-colors ${expandedJpCat === cat.title ? 'bg-pink-50 dark:bg-pink-900/30' : 'theme-surface'}`}>
-                                                        <button 
-                                                            onClick={() => setExpandedJpCat(expandedJpCat === cat.title ? null : cat.title)}
-                                                            className="flex-1 flex justify-between items-center p-4"
-                                                        >
-                                                            <div className="flex items-center gap-3">
-                                                                <div className={`p-2 rounded-lg transition-colors ${expandedJpCat === cat.title ? 'bg-white dark:bg-slate-800 text-pink-500 dark:text-pink-400 shadow-sm' : 'bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-500'}`}>
-                                                                    <Icon name={cat.icon} size={18} />
-                                                                </div>
-                                                                <span className={`font-bold text-sm transition-colors ${expandedJpCat === cat.title ? 'text-pink-600 dark:text-pink-400' : 'text-slate-600 dark:text-slate-300'}`}>{cat.title}</span>
-                                                            </div>
-                                                            <div className={`transition-transform duration-300 ease-in-out ${expandedJpCat === cat.title ? 'rotate-180' : 'rotate-0'}`}>
-                                                                <Icon name="chevron-down" size={16} className="text-slate-300 dark:text-slate-500" />
-                                                            </div>
-                                                        </button>
-                                                        {isAdminMode && (
+                                            {jpCategories.map((cat, catIdx) => {
+                                                const isExpanded = expandedJpCat === cat.title;
+                                                return (
+                                                    <div key={cat.title} className="border theme-surface rounded-2xl overflow-hidden transition-colors">
+                                                        <div className={`w-full flex justify-between items-center pr-3 transition-colors ${isExpanded ? 'theme-muted' : 'theme-surface'}`}>
                                                             <button 
-                                                                onClick={(e) => { 
-                                                                    e.stopPropagation(); 
-                                                                    const chineseLines = cat.phrases.map(p => p.tw).join('\n');
-                                                                    setEditJpItem({ idx: catIdx, title: cat.title, icon: cat.icon, text: chineseLines }); 
-                                                                }}
-                                                                className={`shrink-0 p-1.5 ml-2 rounded-lg active:scale-90 transition-all ${expandedJpCat === cat.title ? 'bg-white/50 dark:bg-slate-800/50 text-pink-500' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 hover:text-pink-500'}`}
+                                                                onClick={() => setExpandedJpCat(isExpanded ? null : cat.title)}
+                                                                className="flex-1 flex justify-between items-center p-4"
                                                             >
-                                                                <Icon name="pencil" size={14} />
-                                                            </button>
-                                                        )}
-                                                    </div>
-
-                                                    {/* 💡 魔法 2：拔除 && 條件式渲染，改用 Grid 動態高度 0fr -> 1fr 實現滑順推開 */}
-                                                    <div className={`grid transition-all duration-300 ease-in-out ${expandedJpCat === cat.title ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-                                                        <div className="overflow-hidden">
-                                                            <div className="p-3 theme-surface space-y-3 transition-colors">
-                                                                {cat.phrases.map((phrase, i) => (
-                                                                    <div key={i} className="relative p-4 theme-muted rounded-xl border transition-colors pr-16">
-                                                                        <p className="text-[10px] text-pink-500 dark:text-pink-400 font-bold mb-1.5 uppercase tracking-wider">{phrase.tw}</p>
-                                                                        <p className="text-xl font-black text-slate-800 dark:text-slate-200 leading-tight">{phrase.jp}</p>
-                                                                        <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-2 font-medium">{phrase.furigana}</p>
-                                                                        
-                                                                        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2">
-                                                                            <button 
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation();
-                                                                                    setFlashcardText(phrase.jp); 
-                                                                                }}
-                                                                                className="p-2.5 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-800 active:scale-90 transition-all shadow-sm flex items-center justify-center"
-                                                                            >
-                                                                                <Icon name="maximize" size={18} />
-                                                                            </button>
-                                                                            <button 
-                                                                                onClick={(e) => {
-                                                                                    e.stopPropagation(); 
-                                                                                    speakJapanese(phrase.jp);
-                                                                                }}
-                                                                                className="p-2.5 bg-pink-100 dark:bg-pink-900/50 text-pink-600 dark:text-pink-400 rounded-full hover:bg-pink-200 dark:hover:bg-pink-800 active:scale-90 transition-all shadow-sm flex items-center justify-center"
-                                                                            >
-                                                                                <Icon name="volume-2" size={18} />
-                                                                            </button>
-                                                                        </div>
+                                                                <div className="flex items-center gap-3">
+                                                                    <div className={`p-2 rounded-lg transition-colors ${isExpanded ? 'theme-surface theme-accent-text shadow-sm' : 'theme-muted text-slate-400 dark:text-slate-500'}`}>
+                                                                        <Icon name={cat.icon} size={18} />
                                                                     </div>
-                                                                ))}
+                                                                    <span className={`font-bold text-sm text-left transition-colors ${isExpanded ? 'theme-accent-text' : 'text-slate-600 dark:text-slate-300'}`}>{cat.title}</span>
+                                                                </div>
+                                                                <div className={`transition-transform duration-300 ease-in-out ${isExpanded ? 'rotate-180' : 'rotate-0'}`}>
+                                                                    <Icon name="chevron-down" size={16} className="text-slate-300 dark:text-slate-500" />
+                                                                </div>
+                                                            </button>
+                                                            {isAdminMode && (
+                                                                <button 
+                                                                    onClick={(e) => { 
+                                                                        e.stopPropagation(); 
+                                                                        const chineseLines = cat.phrases.map(p => p.tw).join('\n');
+                                                                        setEditJpItem({ idx: catIdx, title: cat.title, icon: cat.icon, text: chineseLines }); 
+                                                                    }}
+                                                                    className={`shrink-0 p-1.5 ml-2 rounded-lg active:scale-90 transition-all ${isExpanded ? 'theme-accent-btn border' : 'theme-muted text-slate-500 hover:opacity-90'}`}
+                                                                >
+                                                                    <Icon name="pencil" size={14} />
+                                                                </button>
+                                                            )}
+                                                        </div>
+
+                                                        {/* 💡 魔法 2：拔除 && 條件式渲染，改用 Grid 動態高度 0fr -> 1fr 實現滑順推開 */}
+                                                        <div className={`grid transition-all duration-300 ease-in-out ${isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                                                            <div className="overflow-hidden">
+                                                                <div className="p-3 theme-surface space-y-3 transition-colors">
+                                                                    {cat.phrases.map((phrase, i) => (
+                                                                        <div key={i} className="relative p-4 theme-muted rounded-xl border transition-colors pr-16">
+                                                                            <p className="text-[10px] theme-accent-text font-bold mb-1.5 uppercase tracking-wider">{phrase.tw}</p>
+                                                                            <p className="text-xl font-black text-slate-800 dark:text-slate-200 leading-tight">{phrase.jp}</p>
+                                                                            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-2 font-medium">{phrase.furigana}</p>
+                                                                            
+                                                                            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+                                                                                <button 
+                                                                                    onClick={(e) => {
+                                                                                        e.stopPropagation();
+                                                                                        setShowFlashcardFurigana(false);
+                                                                                        setFlashcardText({
+                                                                                            text: phrase.jp,
+                                                                                            furigana: phrase.furigana || '',
+                                                                                            isJp: true
+                                                                                        });
+                                                                                    }}
+                                                                                    className="p-2.5 theme-accent-btn border rounded-full hover:opacity-90 active:scale-90 transition-all shadow-sm flex items-center justify-center"
+                                                                                >
+                                                                                    <Icon name="maximize" size={18} />
+                                                                                </button>
+                                                                                <button 
+                                                                                    onClick={(e) => {
+                                                                                        e.stopPropagation(); 
+                                                                                        speakJapanese(phrase.jp);
+                                                                                    }}
+                                                                                    className="p-2.5 theme-surface border text-slate-600 dark:text-slate-200 rounded-full hover:opacity-90 active:scale-90 transition-all shadow-sm flex items-center justify-center"
+                                                                                >
+                                                                                    <Icon name="volume-2" size={18} />
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            ))}
+                                                );
+                                            })}
                                             {/* 翻譯新增按鈕 */}
                                             {isAdminMode && (
-                                                <button onClick={() => setEditJpItem({ idx: jpCategories.length, title: '新翻譯分類', icon: 'message-circle', text: '' })} className="w-full mt-2 py-3 border-2 border-dashed border-pink-200 text-pink-500 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-pink-50 transition-all">
+                                                <button onClick={() => setEditJpItem({ idx: jpCategories.length, title: '新翻譯分類', icon: 'message-circle', text: '' })} className="w-full mt-2 py-3 border-2 border-dashed theme-accent-btn rounded-2xl font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all">
                                                     <Icon name="plus" size={18} /> 新增翻譯分類
                                                 </button>
                                             )}
@@ -3306,9 +3523,23 @@
                                         <span className="text-xl">🏆</span>
                                         <h3 className="font-black text-slate-800 dark:text-slate-100">九州制霸成就牆</h3>
                                     </div>
-                                    <button className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" onClick={() => setShowAchievements(false)}>
-                                        <Icon name="x" size={20} />
-                                    </button>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setShowAchievements(false);
+                                                setShowSummaryCard(true);
+                                                if (navigator.vibrate) navigator.vibrate(20);
+                                            }}
+                                            className="px-2.5 py-1 rounded-lg theme-accent-btn border text-[11px] font-black flex items-center gap-1 active:scale-95 transition-all"
+                                        >
+                                            <Icon name="sparkles" size={12} />
+                                            結算卡
+                                        </button>
+                                        <button className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" onClick={() => setShowAchievements(false)}>
+                                            <Icon name="x" size={20} />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="p-5 overflow-y-auto space-y-4">
@@ -3420,6 +3651,218 @@
                             </div>
                         </div>
                     )}
+
+                    {/* 🎴 九州制霸結算卡 Modal（風景紀念票根版，適合截圖留念） */}
+                    {showSummaryCard && (
+                        <div
+                            className="fixed inset-0 bg-black/75 backdrop-blur-md z-[60] flex items-center justify-center p-4 animate-fade-in"
+                            onClick={() => setShowSummaryCard(false)}
+                        >
+                            <div
+                                className="w-full max-w-sm rounded-[2rem] overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] border border-white/20 animate-pop-in max-h-[90vh] overflow-y-auto relative text-white"
+                                style={{
+                                    backgroundImage: "linear-gradient(to bottom, rgba(15, 23, 42, 0.4) 0%, rgba(15, 23, 42, 0.65) 40%, rgba(15, 23, 42, 0.85) 100%), url('b722c2-6-final.jpg')",
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                    textShadow: '0 1px 2px rgba(0,0,0,0.4)'
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                {/* 頂部裝飾條 & 關閉按鈕 */}
+                                <div className="p-4 pb-2 flex justify-between items-start relative z-10">
+                                    <div className="inline-flex items-center gap-1.5 bg-amber-500/90 backdrop-blur-md text-slate-900 px-3 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm">
+                                        ✨ {tripSummaryStats.rankTitle}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowSummaryCard(false)}
+                                        className="p-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white/90 backdrop-blur-md transition-colors"
+                                    >
+                                        <Icon name="x" size={16} />
+                                    </button>
+                                </div>
+
+                                {/* 標題區 */}
+                                <div className="px-5 pb-3 pt-1 text-left relative z-10">
+                                    <div className="text-[9px] font-black tracking-[0.25em] uppercase text-amber-300/90 mb-1">
+                                        KYUSHU SELF-DRIVE ROAD TRIP 2026-2027
+                                    </div>
+                                    <h3 className="text-2xl font-black tracking-wide drop-shadow-md text-white flex items-center gap-1.5">
+                                        九州自駕制霸紀念卡 <span className="text-lg">♨️</span>
+                                    </h3>
+                                    <p className="text-[10px] text-white/80 font-medium tracking-wide mt-1">
+                                        12/26 — 01/03 ・ 博多・豪斯登堡・福岡・阿蘇・熊本
+                                    </p>
+                                </div>
+
+                                {/* 票根虛線割線 */}
+                                <div className="relative flex items-center justify-between px-5 my-1 z-10">
+                                    <div className="w-2.5 h-5 rounded-r-full bg-black/75 -ml-5"></div>
+                                    <div className="flex-1 border-t border-dashed border-white/25 mx-1"></div>
+                                    <div className="w-2.5 h-5 rounded-l-full bg-black/75 -mr-5"></div>
+                                </div>
+
+                                {/* 主要數據區（毛玻璃質感面板） */}
+                                <div className="p-4 space-y-3 relative z-10">
+                                    {/* 9 天足跡條 */}
+                                    <div className="p-3.5 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <span className="text-[10px] font-black text-amber-200 tracking-wider flex items-center gap-1">
+                                                🗺️ 9日足跡行蹤
+                                            </span>
+                                            <span className="text-[10px] font-black text-white bg-emerald-500/70 px-1.5 py-0.5 rounded-md">
+                                                已跑 {tripSummaryStats.doneStops} / {tripSummaryStats.totalStops} 站 ({tripSummaryStats.stopPct}%)
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-9 gap-1.5">
+                                            {tripSummaryStats.dailyProgress.map(d => (
+                                                <div key={d.day} className="flex flex-col items-center gap-1">
+                                                    <div
+                                                        className={`w-full h-2 rounded-sm transition-all ${
+                                                            d.pct === 100
+                                                                ? 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.6)]'
+                                                                : d.pct > 0
+                                                                    ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.5)]'
+                                                                    : 'bg-white/20'
+                                                        }`}
+                                                        title={`Day ${d.day}: ${d.done}/${d.total}`}
+                                                    />
+                                                    <span className="text-[8px] font-bold text-white/70">D{d.day}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* 三項數據膠囊 */}
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <div className="p-2.5 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 text-center">
+                                            <div className="text-[9px] font-bold text-white/60">解鎖徽章</div>
+                                            <div className="text-lg font-black text-amber-300 mt-0.5">
+                                                {unlockedCount}<span className="text-[10px] text-white/60">/{achievementsList.length}</span>
+                                            </div>
+                                        </div>
+                                        <div className="p-2.5 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 text-center">
+                                            <div className="text-[9px] font-bold text-white/60">戰利品採購</div>
+                                            <div className="text-lg font-black text-rose-300 mt-0.5">
+                                                {purchasedShoppingCount}<span className="text-[10px] text-white/60">/{totalShoppingItems}</span>
+                                            </div>
+                                        </div>
+                                        <div className="p-2.5 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 text-center">
+                                            <div className="text-[9px] font-bold text-white/60">戰利品均分</div>
+                                            <div className="text-lg font-black text-yellow-300 mt-0.5">
+                                                {tripSummaryStats.avgRating !== '—' ? `⭐ ${tripSummaryStats.avgRating}` : '—'}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* 戰績 MVP + 行李狀態 */}
+                                    <div className="grid grid-cols-2 gap-2 text-[11px]">
+                                        <div className="p-2.5 rounded-xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 flex items-center gap-2">
+                                            <span className="text-base shrink-0">🛒</span>
+                                            <div className="min-w-0">
+                                                <div className="text-[8px] font-bold text-white/60 leading-none">最愛採購商店</div>
+                                                <div className="font-black text-white truncate mt-0.5">
+                                                    {tripSummaryStats.mvpShop ? `${tripSummaryStats.mvpShop.name} (${tripSummaryStats.mvpShop.count}品)` : '尚未開逛'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="p-2.5 rounded-xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15 flex items-center gap-2">
+                                            <span className="text-base shrink-0">🧳</span>
+                                            <div className="min-w-0">
+                                                <div className="text-[8px] font-bold text-white/60 leading-none">行李準備進度</div>
+                                                <div className="font-black text-white truncate mt-0.5">
+                                                    {packingProgress}%（{checkedPackingCount}/{totalPackingItems}）
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* 最高分愛將 TOP 3 */}
+                                    {tripSummaryStats.topRated.length > 0 && (
+                                        <div className="p-3 rounded-2xl bg-white/10 dark:bg-slate-900/40 backdrop-blur-md border border-white/15">
+                                            <div className="text-[10px] font-black text-amber-200 mb-1.5 flex items-center gap-1">
+                                                🏅 戰利品愛將 TOP {tripSummaryStats.topRated.length}
+                                            </div>
+                                            <div className="space-y-1">
+                                                {tripSummaryStats.topRated.map((item, i) => (
+                                                    <div key={item.name} className="flex items-center justify-between text-xs">
+                                                        <span className="font-bold text-white/95 truncate pr-2">
+                                                            {i + 1}. {item.name}
+                                                        </span>
+                                                        <span className="shrink-0 font-black text-amber-300">
+                                                            ⭐ {item.rating}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* 已解鎖徽章膠囊 */}
+                                    <div className="flex flex-wrap justify-center gap-1.5 pt-0.5">
+                                        {achievementsList.filter(b => b.unlocked).slice(0, 6).map(b => (
+                                            <span
+                                                key={b.id}
+                                                className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/10 text-white flex items-center gap-1 shadow-sm"
+                                            >
+                                                <span>{b.icon}</span>
+                                                <span>{b.title}</span>
+                                            </span>
+                                        ))}
+                                        {unlockedCount > 6 && (
+                                            <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-900">
+                                                +{unlockedCount - 6} 枚
+                                            </span>
+                                        )}
+                                        {unlockedCount === 0 && (
+                                            <span className="text-[10px] text-white/60 py-1">
+                                                開始打卡與採買，徽章會自動點亮！
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* 底部背景切換列 */}
+                                    <div
+                                        className="pt-2.5 border-t border-dashed border-white/20 space-y-2"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                                            {summaryBgOptions.map((bg, idx) => {
+                                                const isActive = summaryBgIdx === idx;
+                                                return (
+                                                    <button
+                                                        key={bg.id}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setSummaryBgIdx(idx);
+                                                            if (navigator.vibrate) navigator.vibrate(15);
+                                                        }}
+                                                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all active:scale-95 ${
+                                                            isActive
+                                                                ? 'bg-amber-400 text-slate-900 border-amber-200 shadow-sm'
+                                                                : 'bg-black/35 text-white/80 border-white/15 hover:bg-black/50'
+                                                        }`}
+                                                    >
+                                                        {bg.label}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                        <div className="text-center">
+                                            <div className="text-[9px] font-bold text-amber-300/80 tracking-widest uppercase">
+                                                ✨ 2026-2027 KYUSHU MEMORIAL PASS ✨
+                                            </div>
+                                            <div className="text-[8px] text-white/50 mt-0.5">
+                                                長按或截圖保存・記錄旅途中的每一步美好
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 🌤️ 整趟旅程天氣預報 Modal */}
 
                     {/* 🌤️ 整趟旅程天氣預報 Modal */}
                     {showWeatherModal && (
@@ -3584,29 +4027,72 @@
                     )}
 
                     {/* 大字報 Modal */}
-                    {flashcardText && (
-                        <div 
-                            className="fixed inset-0 theme-surface z-[100] flex flex-col items-center justify-center p-8 animate-pop-in duration-200 cursor-pointer" 
-                            onClick={() => setFlashcardText(null)}
-                        >
-                            <button className="absolute top-8 right-8 theme-accent-text opacity-70 hover:opacity-100 transition-opacity">
-                                <Icon name="x" size={32} />
-                            </button>
+                    {flashcardText && (() => {
+                        const isObj = typeof flashcardText === 'object' && flashcardText !== null;
+                        const displayText = isObj ? flashcardText.text : flashcardText;
+                        const displayFurigana = isObj ? flashcardText.furigana : '';
+                        const isJpCard = isObj && flashcardText.isJp;
 
-                            <div className="text-center w-full max-w-md">
-                                <p
-                                    style={{ color: 'var(--text-primary)' }}
-                                    className="text-5xl font-black leading-snug tracking-wide break-words whitespace-pre-line"
-                                >
-                                    {flashcardText}
-                                </p>
-                            </div>
+                        return (
+                            <div 
+                                className="fixed inset-0 theme-surface z-[100] flex flex-col items-center justify-center p-8 animate-pop-in duration-200 cursor-pointer" 
+                                onClick={() => setFlashcardText(null)}
+                            >
+                                <button className="absolute top-8 right-8 theme-accent-text opacity-70 hover:opacity-100 transition-opacity">
+                                    <Icon name="x" size={32} />
+                                </button>
 
-                            <div className="absolute bottom-10 flex items-center gap-2 theme-muted border text-sm font-bold px-5 py-2.5 rounded-full shadow-sm" style={{ color: 'var(--text-secondary)' }}>
-                                <Icon name="mouse-pointer-click" size={16} /> 點擊畫面任意處關閉
+                                <div className="text-center w-full max-w-md">
+                                    <p
+                                        style={{ color: 'var(--text-primary)' }}
+                                        className="text-5xl font-black leading-snug tracking-wide break-words whitespace-pre-line"
+                                    >
+                                        {displayText}
+                                    </p>
+                                    {isJpCard && showFlashcardFurigana && displayFurigana && (
+                                        <p className="mt-5 text-lg font-bold tracking-wide text-slate-400 dark:text-slate-400 animate-fade-in">
+                                            {displayFurigana}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="absolute bottom-10 flex flex-col items-center gap-3">
+                                    {isJpCard && (
+                                        <div
+                                            className="flex items-center gap-2"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <button
+                                                type="button"
+                                                onClick={() => speakJapanese(displayText)}
+                                                className="px-5 py-2.5 rounded-full bg-pink-100 dark:bg-pink-900/50 text-pink-600 dark:text-pink-300 border border-pink-200 dark:border-pink-800 font-bold text-sm shadow-sm flex items-center gap-2 active:scale-95 transition-all"
+                                            >
+                                                <Icon name="volume-2" size={18} />
+                                                播放發音
+                                            </button>
+                                            {displayFurigana && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowFlashcardFurigana(prev => !prev)}
+                                                    className={`px-4 py-2.5 rounded-full border font-bold text-sm shadow-sm flex items-center gap-1.5 active:scale-95 transition-all ${
+                                                        showFlashcardFurigana
+                                                            ? 'theme-accent-btn'
+                                                            : 'theme-muted text-slate-600 dark:text-slate-300'
+                                                    }`}
+                                                >
+                                                    <Icon name={showFlashcardFurigana ? "eye-off" : "eye"} size={16} />
+                                                    {showFlashcardFurigana ? '隱藏假名' : '顯示假名'}
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+                                    <div className="flex items-center gap-2 theme-muted border text-xs font-bold px-4 py-2 rounded-full shadow-sm" style={{ color: 'var(--text-secondary)' }}>
+                                        <Icon name="mouse-pointer-click" size={14} /> 點擊畫面任意處關閉
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        );
+                    })()}
 
                     
 
@@ -3918,13 +4404,13 @@
                                     <div>
                                         <label className="text-xs font-bold text-slate-500 mb-1 flex justify-between items-center">
                                             <span>分類圖示與名稱</span>
-                                            <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" className="text-pink-500 hover:text-pink-600 underline text-[10px] flex items-center gap-1">
+                                            <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" className="theme-accent-text hover:opacity-80 underline text-[10px] flex items-center gap-1">
                                                 <Icon name="external-link" size={10} /> 尋找更多圖示
                                             </a>
                                         </label>
                                         <div className="flex items-center gap-2">
                                             {/* 💡 即時預覽圖示 */}
-                                            <div className="w-11 h-11 shrink-0 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-pink-500 dark:text-pink-400 shadow-inner">
+                                            <div className="w-11 h-11 shrink-0 theme-muted rounded-xl border flex items-center justify-center theme-accent-text shadow-inner">
                                                 <Icon name={editJpItem.icon || 'message-circle'} size={20} />
                                             </div>
                                             {/* 💡 Icon 代碼輸入 */}
@@ -4001,38 +4487,93 @@
                         </div>
                     )}
                     
-                    {/* 📍 行程快速跳轉：左下角懸浮小膠囊（僅行程分頁顯示，避開右下角發布更新按鈕） */}
+                    {/* 📍 行程多功能快速按鈕：點擊主鍵向上展開 */}
                     {activeTab === 'itinerary' && (
-                        <div className="fixed bottom-24 right-4 z-[80] flex flex-col items-center gap-2 animate-fade-in">
-                            <button
-                                type="button"
-                                onClick={toggleCollapseDone}
-                                className={`w-10 h-10 rounded-full backdrop-blur-md border shadow-lg flex items-center justify-center active:scale-95 transition-all ${
-                                    collapseDone
-                                        ? 'theme-accent-btn'
-                                        : 'theme-surface text-slate-600 dark:text-slate-200'
-                                }`}
-                                title={collapseDone ? "展開全部已完成行程" : "摺疊已完成行程"}
-                            >
-                                <Icon name={collapseDone ? "eye-off" : "eye"} size={18} />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={jumpToHotelItinerary}
-                                className="w-10 h-10 rounded-full theme-surface backdrop-blur-md border text-slate-600 dark:text-slate-200 shadow-lg flex items-center justify-center active:scale-95 transition-all"
-                                title="跳轉到今日住宿"
-                            >
-                                <Icon name="bed" size={18} />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={jumpToNextItinerary}
-                                className="w-10 h-10 rounded-full theme-accent-btn backdrop-blur-md border shadow-lg flex items-center justify-center active:scale-95 transition-all"
-                                title="跳轉到下一個未打卡行程"
-                            >
-                                <Icon name="skip-forward" size={18} />
-                            </button>
-                        </div>
+                        <>
+                            {showFabMenu && (
+                                <div
+                                    className="fixed inset-0 z-[75]"
+                                    onClick={() => setShowFabMenu(false)}
+                                />
+                            )}
+                            <div className="fixed bottom-24 right-4 z-[80] flex flex-col items-center gap-2">
+                                <div
+                                    className={`flex flex-col items-center gap-2 transition-all duration-200 origin-bottom ${
+                                        showFabMenu
+                                            ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+                                            : 'opacity-0 translate-y-3 scale-90 pointer-events-none'
+                                    }`}
+                                >
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                            if (navigator.vibrate) navigator.vibrate(20);
+                                            setShowFabMenu(false);
+                                        }}
+                                        className="w-10 h-10 rounded-full theme-surface backdrop-blur-md border text-slate-600 dark:text-slate-200 shadow-lg flex items-center justify-center active:scale-95 transition-all"
+                                        title="回到頂部"
+                                    >
+                                        <Icon name="arrow-up-to-line" size={18} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            toggleCollapseDone();
+                                            setShowFabMenu(false);
+                                        }}
+                                        className={`w-10 h-10 rounded-full backdrop-blur-md border shadow-lg flex items-center justify-center active:scale-95 transition-all ${
+                                            collapseDone
+                                                ? 'theme-accent-btn'
+                                                : 'theme-surface text-slate-600 dark:text-slate-200'
+                                        }`}
+                                        title={collapseDone ? "展開全部已完成行程" : "摺疊已完成行程"}
+                                    >
+                                        <Icon name={collapseDone ? "eye-off" : "eye"} size={18} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            jumpToHotelItinerary();
+                                            setShowFabMenu(false);
+                                        }}
+                                        className="w-10 h-10 rounded-full theme-surface backdrop-blur-md border text-slate-600 dark:text-slate-200 shadow-lg flex items-center justify-center active:scale-95 transition-all"
+                                        title="跳轉到今日住宿"
+                                    >
+                                        <Icon name="bed" size={18} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            jumpToNextItinerary();
+                                            setShowFabMenu(false);
+                                        }}
+                                        className="w-10 h-10 rounded-full theme-accent-btn backdrop-blur-md border shadow-lg flex items-center justify-center active:scale-95 transition-all"
+                                        title="跳轉到下一個未打卡行程"
+                                    >
+                                        <Icon name="skip-forward" size={18} />
+                                    </button>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (navigator.vibrate) navigator.vibrate(15);
+                                        setShowFabMenu(prev => !prev);
+                                    }}
+                                    className="relative w-11 h-11 rounded-full theme-accent-btn backdrop-blur-md border shadow-lg flex items-center justify-center active:scale-95 transition-all"
+                                    title={showFabMenu ? "收合快捷選單" : "開啟快捷選單"}
+                                >
+                                    <Icon name={showFabMenu ? "x" : "layout-grid"} size={20} />
+                                    {collapseDone && !showFabMenu && (
+                                        <span
+                                            className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-slate-900"
+                                            style={{ backgroundColor: 'var(--accent-primary)' }}
+                                        />
+                                    )}
+                                </button>
+                            </div>
+                        </>
                     )}
 
                     {/* 💡 浮動儲存按鈕 👇：更新 payload 補上憑證 */}
@@ -4064,7 +4605,7 @@
                                 }
                             }}
                             className={`fixed bottom-24 z-[90] bg-red-500 text-white px-5 py-3 rounded-full shadow-[0_10px_25px_rgba(239,68,68,0.4)] font-black text-sm flex items-center gap-2 animate-bounce active:scale-95 ${
-                                activeTab === 'itinerary' ? 'right-16' : 'right-5'
+                                activeTab === 'itinerary' ? 'right-[4.75rem]' : 'right-5'
                             }`}
                         >
                             <Icon name="cloud-upload" size={18} />
