@@ -148,7 +148,9 @@
             --nav-slider: rgba(19, 78, 74, 0.50);
             --nav-active: #2dd4bf;
         }
+        html[data-palette],
         body.theme-skinned {
+            min-height: 100%;
             background-color: var(--bg-page) !important;
             color: var(--text-primary) !important;
         }
@@ -734,6 +736,11 @@
                 useEffect(() => {
                     document.documentElement.setAttribute('data-palette', activePaletteId);
                     document.body.classList.add('theme-skinned');
+                    const pageBg = getComputedStyle(document.documentElement).getPropertyValue('--bg-page').trim();
+                    if (pageBg) {
+                        document.documentElement.style.backgroundColor = pageBg;
+                        document.body.style.backgroundColor = pageBg;
+                    }
                     if (isDarkMode) {
                         localStorage.setItem('kyushu_dark_palette', darkPalette);
                     } else {
@@ -3517,7 +3524,10 @@
                     </main>
 
                     {/* Tab Bar */}
-                    <nav className="fixed bottom-0 left-0 w-full bg-white dark:bg-slate-900 theme-surface border-t dark:border-slate-800 p-2 flex justify-around items-center shadow-[0_-5px_15px_rgba(0,0,0,0.05)] pb-safe z-30 transition-colors">
+                    <nav
+                        style={{ backgroundColor: 'var(--bg-card)' }}
+                        className="fixed bottom-0 left-0 w-full theme-surface border-t p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex justify-around items-center shadow-[0_-5px_15px_rgba(0,0,0,0.05)] z-30 transition-colors"
+                    >
                         
                         {/* 底部專用的隱藏滑動方塊 👇 */}
                         <div
