@@ -64,7 +64,88 @@
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         /* 避免 Babel 渲染前內容閃爍 */
+        /* 避免 Babel 渲染前內容閃爍 */
         [v-cloak] { display: none; }
+
+        /* ♨️ 高質感開場動畫 (Splash Screen) */
+        @keyframes splash-float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.04); }
+        }
+        @keyframes splash-glow {
+            0%, 100% { opacity: 0.45; transform: scale(0.95); }
+            50% { opacity: 0.85; transform: scale(1.12); }
+        }
+        @keyframes splash-progress {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(220%); }
+        }
+        @keyframes splash-fade-up {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .splash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-page);
+            background-image: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent-primary) 14%, transparent), transparent 60%);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+        }
+        .splash-overlay.splash-hide {
+            opacity: 0;
+            transform: scale(1.04);
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-emblem {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            border-radius: 28px;
+            background: var(--bg-card);
+            border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, var(--border-card));
+            box-shadow: 0 20px 45px -12px color-mix(in srgb, var(--accent-primary) 28%, rgba(15, 23, 42, 0.18));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            animation: splash-float 2.6s ease-in-out infinite;
+        }
+        .splash-emblem::before {
+            content: '';
+            position: absolute;
+            inset: -14px;
+            border-radius: 36px;
+            background: radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 30%, transparent), transparent 70%);
+            z-index: -1;
+            animation: splash-glow 2.6s ease-in-out infinite;
+        }
+        .splash-title {
+            animation: splash-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+        }
+        .splash-sub {
+            animation: splash-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+        }
+        .splash-bar-wrap {
+            width: 156px;
+            height: 3px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent-primary) 16%, var(--border-card));
+            overflow: hidden;
+            animation: splash-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+        }
+        .splash-bar-fill {
+            width: 45%;
+            height: 100%;
+            border-radius: 999px;
+            background: var(--accent-primary);
+            animation: splash-progress 1.35s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+        }
         :root {
             --bg-page: #f8fafc;
             --bg-card: #ffffff;
@@ -280,6 +361,34 @@
     </script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 font-sans text-slate-800 dark:text-slate-200 transition-colors duration-300">
+    <div id="app-splash" class="splash-overlay">
+        <div class="splash-emblem">♨️</div>
+        <h1 class="splash-title mt-6 text-2xl font-black tracking-[0.14em]" style="color: var(--text-primary);">
+            2026 九州自駕
+        </h1>
+        <p class="splash-sub mt-2 text-[11px] font-bold tracking-[0.26em] uppercase" style="color: var(--accent-primary);">
+            12.26 — 01.03 · KYUSHU
+        </p>
+        <div class="splash-bar-wrap mt-7">
+            <div class="splash-bar-fill"></div>
+        </div>
+        <p class="splash-sub mt-3 text-[10px] font-medium tracking-widest opacity-60" style="color: var(--text-secondary);">
+            博多 · 豪斯登堡 · 阿蘇 · 熊本
+        </p>
+    </div>
+    <script>
+        // 在 React 掛載前就先套用使用者上次選的主題，避免開場色票閃跳
+        (function() {
+            var h = new Date().getHours();
+            var isDark = h >= 17 || h < 6;
+            if (isDark) document.documentElement.classList.add('dark');
+            var p = isDark
+                ? (localStorage.getItem('kyushu_dark_palette') || 'dark-night')
+                : (localStorage.getItem('kyushu_light_palette') || 'light-sky');
+            document.documentElement.setAttribute('data-palette', p);
+            window.__splashStart = Date.now();
+        })();
+    </script>
     <div id="root">
         <div class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-cyan-50 to-blue-100 dark:from-slate-900 dark:to-slate-800 transition-colors">
             <div class="animate-bounce mb-4">
@@ -330,11 +439,8 @@
         );
 
         // 收納盒元件 (支援平滑展開動畫 + 6 組主題變數)
-        const DocAccordion = ({ cat, expandedDocCat, setExpandedDocCat, colorClass, isAdminMode, onEdit }) => {
+        const DocAccordion = ({ cat, expandedDocCat, setExpandedDocCat, isAdminMode, onEdit }) => {
             const isExpanded = expandedDocCat === cat.title;
-            const theme = colorClass === 'blue' ? 
-                { bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400', icon: 'text-blue-500 dark:text-blue-400' } : 
-                { bg: 'bg-pink-50 dark:bg-pink-900/30', text: 'text-pink-600 dark:text-pink-400', icon: 'text-pink-500 dark:text-pink-400' };
 
             return (
                 <div className="border theme-surface rounded-2xl overflow-hidden shadow-sm transition-colors">
@@ -344,10 +450,10 @@
                             className="flex-1 flex justify-between items-center p-4"
                         >
                             <div className="flex items-center gap-3">
-                                <div className={`p-2 rounded-lg transition-colors ${isExpanded ? 'theme-surface shadow-sm ' + theme.icon : 'theme-muted text-slate-400 dark:text-slate-500'}`}>
+                                <div className={`p-2 rounded-lg transition-colors ${isExpanded ? 'theme-surface theme-accent-text shadow-sm' : 'theme-muted text-slate-400 dark:text-slate-500'}`}>
                                     <Icon name={cat.icon} size={18} />
                                 </div>
-                                <span className={`font-bold text-sm transition-colors ${isExpanded ? theme.text : 'text-slate-600 dark:text-slate-300'}`}>{cat.title}</span>
+                                <span className={`font-bold text-sm text-left transition-colors ${isExpanded ? 'theme-accent-text' : 'text-slate-600 dark:text-slate-300'}`}>{cat.title}</span>
                             </div>
                             <div className={`transition-transform duration-300 ease-in-out ${isExpanded ? 'rotate-180' : 'rotate-0'}`}>
                                 <Icon name="chevron-down" size={16} className="text-slate-300 dark:text-slate-500" />
@@ -356,7 +462,7 @@
                         {isAdminMode && (
                             <button 
                                 onClick={onEdit}
-                                className={`shrink-0 p-1.5 ml-2 rounded-lg active:scale-90 transition-all ${isExpanded ? 'bg-white/50 dark:bg-slate-800/50 text-blue-500' : 'theme-muted text-slate-500 hover:text-blue-500'}`}
+                                className={`shrink-0 p-1.5 ml-2 rounded-lg active:scale-90 transition-all ${isExpanded ? 'theme-accent-btn border' : 'theme-muted text-slate-500 hover:opacity-90'}`}
                             >
                                 <Icon name="pencil" size={14} />
                             </button>
@@ -1520,7 +1626,7 @@
             const summaryBgOptions = [
                 {
                     id: 'htb-night',
-                    label: '豪斯登堡夜景',
+                    label: '豪斯登堡',
                     url: './assets/htb-night.jpg'
                 },
                 {
@@ -1530,7 +1636,7 @@
                 },
                 {
                     id: 'aso-view',
-                    label: '阿蘇山景',
+                    label: '阿蘇',
                     url: './assets/aso-view.jpg'
                 }
             ];
@@ -2308,7 +2414,21 @@
                     showToast("✅ 已強制下載當前網頁狀態！", "check-circle");
                 }
             };
-            // 👆 替換結束 👆
+            useEffect(() => {
+                if (!isSynced) return;
+                const elapsed = Date.now() - (window.__splashStart || 0);
+                const minDisplayMs = 1100; // 最少展示 1.1 秒，讓動畫節奏完整不閃跳
+                const delay = Math.max(0, minDisplayMs - elapsed);
+
+                const timer = setTimeout(() => {
+                    const splash = document.getElementById('app-splash');
+                    if (splash) {
+                        splash.classList.add('splash-hide');
+                        setTimeout(() => splash.remove(), 600);
+                    }
+                }, delay);
+                return () => clearTimeout(timer);
+            }, [isSynced]);
 
             if (!isSynced) return null;
 
@@ -2754,9 +2874,14 @@
                                                                             setHidePurchased(false);
                                                                             setTargetShopCat(it.jumpToShop);
                                                                             setActiveTab('shopping');
-                                                                        } else {
-                                                                            const url = it.externalUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.mapQuery || it.title)}`;
+                                                                        } else if (it.externalUrl) {
+                                                                            window.open(it.externalUrl, '_blank', 'noopener,noreferrer');
+                                                                        } else if (it.mapQuery || it.mapCode) {
+                                                                            const query = it.mapQuery || it.mapCode.split('\n')[0];
+                                                                            const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
                                                                             window.open(url, '_blank', 'noopener,noreferrer');
+                                                                        } else {
+                                                                            showToast(`已打卡：${it.title}`, 'check-circle');
                                                                         }
                                                                     } else {
                                                                         toggleItineraryDone(activeDay, idx);
@@ -3188,7 +3313,7 @@
                                     <div className="space-y-2">
                                         {credentials.map((cat, idx) => (
                                             <DocAccordion 
-                                                key={cat.title} cat={cat} expandedDocCat={expandedDocCat} setExpandedDocCat={setExpandedDocCat} colorClass="blue" 
+                                                key={cat.title} cat={cat} expandedDocCat={expandedDocCat} setExpandedDocCat={setExpandedDocCat}
                                                 isAdminMode={isAdminMode}
                                                 onEdit={() => {
                                                     const textLinks = cat.links.map(l => `${l.name},${l.url}`).join('\n');
@@ -3197,7 +3322,7 @@
                                             />
                                         ))}
                                         {/* 憑證新增按鈕 */}
-                                        {isAdminMode && <button onClick={() => setEditDocItem({ type: 'credentials', idx: credentials.length, cat: '新憑證分類', text: '' })} className="w-full py-3 border-2 border-dashed border-blue-200 theme-accent-text rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-50 transition-all"><Icon name="plus" size={16} /> 新增分類</button>}
+                                        {isAdminMode && <button onClick={() => setEditDocItem({ type: 'credentials', idx: credentials.length, cat: '新憑證分類', text: '' })} className="w-full py-3 border-2 border-dashed theme-accent-btn rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all"><Icon name="plus" size={16} /> 新增分類</button>}
                                     </div>
                                 </div>
 
@@ -3208,7 +3333,7 @@
                                     <div className="space-y-2">
                                         {coupons.map((cat, idx) => (
                                             <DocAccordion 
-                                                key={cat.title} cat={cat} expandedDocCat={expandedDocCat} setExpandedDocCat={setExpandedDocCat} colorClass="pink" 
+                                                key={cat.title} cat={cat} expandedDocCat={expandedDocCat} setExpandedDocCat={setExpandedDocCat}
                                                 isAdminMode={isAdminMode}
                                                 onEdit={() => {
                                                     const textLinks = cat.links.map(l => `${l.name},${l.url}`).join('\n');
@@ -3217,7 +3342,7 @@
                                             />
                                         ))}
                                         {/* 優惠券新增按鈕 */}
-                                        {isAdminMode && <button onClick={() => setEditDocItem({ type: 'coupons', idx: coupons.length, cat: '新優惠券分類', text: '' })} className="w-full py-3 border-2 border-dashed border-pink-200 text-pink-500 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-pink-50 transition-all"><Icon name="plus" size={16} /> 新增分類</button>}
+                                        {isAdminMode && <button onClick={() => setEditDocItem({ type: 'coupons', idx: coupons.length, cat: '新優惠券分類', text: '' })} className="w-full py-3 border-2 border-dashed theme-accent-btn rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all"><Icon name="plus" size={16} /> 新增分類</button>}
                                     </div>
                                 </div>
                             </div>
@@ -3615,7 +3740,7 @@
 
                     {/* 🏆 九州成就徽章牆 Modal */}
                     {showAchievements && (
-                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-5 animate-fade-in" onClick={() => setShowAchievements(false)}>
+                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[95] flex items-center justify-center p-5 animate-fade-in" onClick={() => setShowAchievements(false)}>
                             <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
                                 {/* 標題列 */}
                                 <div className="p-4 border-b theme-surface flex justify-between items-center">
@@ -3628,6 +3753,7 @@
                                             type="button"
                                             onClick={() => {
                                                 setShowAchievements(false);
+                                                setShowFabMenu(false);
                                                 setShowSummaryCard(true);
                                                 if (navigator.vibrate) navigator.vibrate(20);
                                             }}
@@ -3755,7 +3881,7 @@
                     {/* 🎴 九州制霸結算卡 Modal（放大紀念票根版 + 一鍵下載 PNG） */}
                     {showSummaryCard && (
                         <div
-                            className="fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex flex-col items-center justify-center p-2.5 sm:p-4 animate-fade-in overflow-y-auto"
+                            className="fixed inset-0 bg-black/80 backdrop-blur-md z-[95] flex flex-col items-center justify-center p-2.5 sm:p-4 animate-fade-in overflow-y-auto"
                             onClick={() => setShowSummaryCard(false)}
                         >
                             <div
