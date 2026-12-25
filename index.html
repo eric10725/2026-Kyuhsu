@@ -273,90 +273,61 @@
             canvas.width = 192;
             canvas.height = 192;
             var ctx = canvas.getContext('2d');
-            
-            // 畫淺藍色圓角背景
-            ctx.fillStyle = "#e0f2fe"; 
+
+            ctx.fillStyle = "#e0f2fe";
             ctx.beginPath();
             ctx.roundRect(0, 0, 192, 192, 42);
             ctx.fill();
-            
-            // 畫上溫泉 Emoji
+
             ctx.font = "115px Arial";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText("♨️", 96, 106);
-            
+
             var pngUrl = canvas.toDataURL('image/png');
 
-            // 1. 供 iPhone Safari 加入主畫面使用
             var appleLink = document.createElement('link');
             appleLink.rel = 'apple-touch-icon';
             appleLink.href = pngUrl;
             document.head.appendChild(appleLink);
 
-            // 2. 供 Android Chrome 安裝 PWA 捷徑使用 (解決「無法安裝這個應用程式」)
-            (function() {
-                var canvas = document.createElement('canvas');
-                canvas.width = 192;
-                canvas.height = 192;
-                var ctx = canvas.getContext('2d');
-                ctx.fillStyle = "#e0f2fe";
-                ctx.beginPath();
-                ctx.roundRect(0, 0, 192, 192, 42);
-                ctx.fill();
-                ctx.font = "115px Arial";
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText("♨️", 96, 106);
-                var pngUrl = canvas.toDataURL('image/png');
-
-                var appleLink = document.createElement('link');
-                appleLink.rel = 'apple-touch-icon';
-                appleLink.href = pngUrl;
-                document.head.appendChild(appleLink);
-
-                var manifestLink = document.createElement('link');
-                manifestLink.rel = 'manifest';
-                document.head.appendChild(manifestLink);
-
-                var paletteChrome = {
-                    'light-sky':    { bg: '#f8fafc', theme: '#f8fafc' },
-                    'light-washi':  { bg: '#faf6f0', theme: '#faf6f0' },
-                    'light-matcha': { bg: '#f2f7f4', theme: '#f2f7f4' },
-                    'dark-night':   { bg: '#0f172a', theme: '#0f172a' },
-                    'dark-amber':   { bg: '#14100d', theme: '#14100d' },
-                    'dark-aurora':  { bg: '#071318', theme: '#071318' }
-                };
-
-                window.syncThemeChrome = function() {
-                    var isDark = document.documentElement.classList.contains('dark');
-                    var palette = document.documentElement.getAttribute('data-palette') || (isDark ? 'dark-night' : 'light-sky');
-                    var colors = paletteChrome[palette] || (isDark ? paletteChrome['dark-night'] : paletteChrome['light-sky']);
-
-                    var metaTheme = document.querySelector('meta[name="theme-color"]');
-                    if (metaTheme) metaTheme.setAttribute('content', colors.theme);
-
-                    var manifest = {
-                        name: "2026 九州自駕遊",
-                        short_name: "九州自駕",
-                        start_url: window.location.href,
-                        display: "standalone",
-                        background_color: colors.bg,
-                        theme_color: colors.theme,
-                        icons: [
-                            { src: pngUrl, sizes: "192x192", type: "image/png" },
-                            { src: pngUrl, sizes: "512x512", type: "image/png" }
-                        ]
-                    };
-                    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-                };
-
-                window.syncThemeChrome();
-            })();
             var manifestLink = document.createElement('link');
             manifestLink.rel = 'manifest';
-            manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
             document.head.appendChild(manifestLink);
+
+            var paletteChrome = {
+                'light-sky':    { bg: '#f8fafc', theme: '#f8fafc' },
+                'light-washi':  { bg: '#faf6f0', theme: '#faf6f0' },
+                'light-matcha': { bg: '#f2f7f4', theme: '#f2f7f4' },
+                'dark-night':   { bg: '#0f172a', theme: '#0f172a' },
+                'dark-amber':   { bg: '#14100d', theme: '#14100d' },
+                'dark-aurora':  { bg: '#071318', theme: '#071318' }
+            };
+
+            window.syncThemeChrome = function() {
+                var isDark = document.documentElement.classList.contains('dark');
+                var palette = document.documentElement.getAttribute('data-palette') || (isDark ? 'dark-night' : 'light-sky');
+                var colors = paletteChrome[palette] || (isDark ? paletteChrome['dark-night'] : paletteChrome['light-sky']);
+
+                var metaTheme = document.querySelector('meta[name="theme-color"]');
+                if (metaTheme) metaTheme.setAttribute('content', colors.theme);
+
+                var manifest = {
+                    name: "2026 九州自駕遊",
+                    short_name: "九州自駕",
+                    start_url: window.location.href,
+                    display: "standalone",
+                    background_color: colors.bg,
+                    theme_color: colors.theme,
+                    icons: [
+                        { src: pngUrl, sizes: "192x192", type: "image/png" },
+                        { src: pngUrl, sizes: "512x512", type: "image/png" }
+                    ]
+                };
+                manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+            };
+
+            window.syncThemeChrome();
         })();
     </script>
 </head>
@@ -2417,7 +2388,7 @@
             useEffect(() => {
                 if (!isSynced) return;
                 const elapsed = Date.now() - (window.__splashStart || 0);
-                const minDisplayMs = 1100; // 最少展示 1.1 秒，讓動畫節奏完整不閃跳
+                const minDisplayMs = 250; // 系統啟動畫面已先出場，網頁端只做短暫銜接淡出
                 const delay = Math.max(0, minDisplayMs - elapsed);
 
                 const timer = setTimeout(() => {
@@ -2456,7 +2427,7 @@
                                 {/* 💡 加入 mt-2.5 讓標籤稍微往下，與右邊的問候語水平對齊 */}
                                 <div className="flex items-center gap-2 mt-2.5">
                                     <span className="bg-white/30 dark:bg-black/40 px-2 py-0.5 rounded-full font-bold shadow-sm flex items-center gap-1 border border-white/40 [text-shadow:_0_1px_2px_rgb(0_0_0_/_30%)] text-[11px]">
-                                        <Icon name="calendar-clock" size={12} /> 出發倒數{daysLeft}天
+                                        <Icon name="calendar-clock" size={12} /> 倒數{daysLeft}天
                                     </span>
                                     <button 
                                         onClick={() => { setSelectedBadge(null); setShowAchievements(true); }}
@@ -4005,7 +3976,57 @@
                                             </div>
                                         </div>
 
-                                        {/* TOP 3 與徽章膠囊維持原邏輯，改用 bg-slate-950/60 取代 backdrop-blur-md */}
+                                        {/* 最高分愛將 TOP 3 */}
+                                        {tripSummaryStats.topRated.length > 0 && (
+                                            <div className="p-3.5 rounded-2xl bg-slate-950/60 border border-white/15">
+                                                <div className="text-[11px] font-black text-amber-200 mb-1.5 flex items-center gap-1.5 leading-[1.2]">
+                                                    <span className="shrink-0">🏅</span>
+                                                    <span>戰利品愛將 TOP {tripSummaryStats.topRated.length}</span>
+                                                </div>
+                                                <div className="space-y-1">
+                                                    {tripSummaryStats.topRated.map((item, i) => (
+                                                        <div key={item.name} className="flex items-center justify-between text-xs">
+                                                            <span className="font-bold text-white/95 pr-2 break-words">
+                                                                {i + 1}. {item.name}
+                                                            </span>
+                                                            <span className="shrink-0 font-black text-amber-300">
+                                                                ⭐ {item.rating}
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* 已解鎖徽章膠囊 */}
+                                        <div className="flex flex-wrap justify-center gap-1.5 pt-0.5">
+                                            {achievementsList.filter(b => b.unlocked).slice(0, 6).map(b => (
+                                                <span
+                                                    key={b.id}
+                                                    className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-950/60 border border-white/15 text-white flex items-center gap-1 leading-[1.2]"
+                                                >
+                                                    <span className="shrink-0">{b.icon}</span>
+                                                    <span>{b.title}</span>
+                                                </span>
+                                            ))}
+                                            {unlockedCount > 6 && (
+                                                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 leading-[1.2]">
+                                                    +{unlockedCount - 6} 枚
+                                                </span>
+                                            )}
+                                            {unlockedCount === 0 && (
+                                                <span className="text-[11px] text-white/70 py-1">
+                                                    開始打卡與採買，徽章會自動點亮！
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {/* 底部紀念壓條 */}
+                                        <div className="text-center pt-2.5 border-t border-dashed border-white/20">
+                                            <div className="text-[10px] font-bold text-amber-300/90 tracking-[0.18em] uppercase">
+                                                ✨ 2026-2027 KYUSHU MEMORIAL PASS ✨
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -4061,7 +4082,7 @@
 
                     {/* 🌤️ 整趟旅程天氣預報 Modal */}
                     {showWeatherModal && (
-                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-5 animate-fade-in" onClick={() => setShowWeatherModal(false)}>
+                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[95] flex items-center justify-center p-5 animate-fade-in" onClick={() => setShowWeatherModal(false)}>
                             <div className="bg-white dark:bg-slate-800 theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition-colors animate-pop-in flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
                                 <div className="p-4 border-b theme-surface flex justify-between items-center">
                                     <div className="flex items-center gap-2">
